@@ -1,6 +1,6 @@
 {
   "name": "dashtaste",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "mcpName": "io.github.FelixFangX/dashtaste",
   "description": "Pick a named dashboard taste. Stop agents shipping rainbow ECharts.",
   "keywords": [
