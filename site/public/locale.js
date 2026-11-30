@@ -43,6 +43,7 @@ export const copy = {
   copy26: ['01 / Add the skill', '01 / 添加技能'],
   copy27: ['02 / Check your dashboard', '02 / 检查看板'],
   copy28: ['Built for charts worth reading.', '让图表值得细读。'],
+  copy29: ['Web maps: maptaste ↗', '地图品味：maptaste ↗'],
 };
 export const ruleCopy = [
   ['使用了默认配色', '为图表明确设置规则包中的配色。'],

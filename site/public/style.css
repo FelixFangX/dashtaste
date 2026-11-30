@@ -421,6 +421,12 @@ footer .wordmark {
   font-size: 17px;
   color: var(--ink);
 }
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
 @media (min-width: 1600px) {
   .hero {
     padding-top: 70px;

@@ -10,10 +10,10 @@ The pair shares the same fictional seed data: unguided before vs pack-aligned af
 
 | Variant | Errors | Warnings | Score |
 | ------- | ------ | -------- | ----- |
-| before  | 7 | 46 | 0 |
-| after   | 0 | 0 | 100 |
+| before  | 10     | 49       | 0     |
+| after   | 0      | 0        | 100   |
 
-Before rule IDs (from `results.json`): DT001, DT002, DT003, DT004, DT008, DT009, DT010, DT011, DT013, DT017, DT018, DT021, DT024, DT026, DT027, DT028, DT029.
+Before rule IDs (from `results.json`): DT001, DT002, DT003, DT004, DT008, DT009, DT010, DT011, DT013, DT017, DT018, DT021, DT024, DT026, DT027, DT028, DT029, DT030, DT038.
 
 ## What the before page trips on
 
@@ -37,8 +37,8 @@ After score 100 means these rules are satisfied for this HTML page. It is not a 
 
 ## Images
 
-| Before | After | Side-by-side |
-| ------ | ----- | ------------ |
+| Before                                      | After                                     | Side-by-side                                                                                                    |
+| ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | ![before](../../gallery/finance-before.png) | ![after](../../gallery/finance-after.png) | [wide compare](../../gallery/compare/finance-wide.png) · [tall compare](../../gallery/compare/finance-tall.png) |
 
 ## Reproduce
