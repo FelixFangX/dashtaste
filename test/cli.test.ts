@@ -172,7 +172,7 @@ it('local package executable', () => {
   expect(r.stdout).toContain('DT023');
 });
 
-for (const command of ['check', 'rules', 'tokens', 'tastes', 'example', 'apply', 'mcp']) {
+for (const command of ['check', 'fix', 'rules', 'tokens', 'tastes', 'example', 'apply', 'mcp']) {
   it(`prints help for ${command} without requiring input`, () => {
     const result = cli(command, '--help');
     expect(result.status).toBe(0);
@@ -307,6 +307,88 @@ it('invalid pack files exit two with useful stderr', () => {
       expect(result.stderr).toContain('pack-file');
       expect(result.stderr).toContain(message);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('check --fix and fix command auto-fix mechanical issues and support --write', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dashtaste-fix-'));
+  try {
+    const file = join(dir, 'messy.json');
+    writeFileSync(file, readFileSync('test/fixtures/bad.json', 'utf8'));
+
+    // Dry-run --fix JSON
+    const jsonRun = cli('check', file, '--taste', 'saas-dense', '--fix', '--format', 'json');
+    expect(jsonRun.status).toBe(0);
+    const body = JSON.parse(jsonRun.stdout);
+    expect(body.inputs[0].before.score).toBe(62);
+    expect(body.inputs[0].after.score).toBe(91);
+    expect(body.inputs[0].changes.length).toBeGreaterThanOrEqual(5);
+    expect(body.inputs[0].wrote).toBeUndefined();
+    // Original file untouched without --write
+    expect(JSON.parse(readFileSync(file, 'utf8')).charts[0].option.yAxis.min).toBe(100);
+
+    // Text output via `fix --write`
+    const writeRun = cli('fix', file, '--taste', 'saas-dense', '--write');
+    expect(writeRun.status).toBe(0);
+    expect(writeRun.stdout).toContain('fixed  DT001');
+    expect(writeRun.stdout).toContain('score 62/100 → 91/100');
+    expect(writeRun.stdout).toContain(`wrote  ${file}`);
+
+    // Re-checking written file now passes with 0 errors and score 91
+    const recheck = cli('check', file, '--taste', 'saas-dense', '--format', 'json');
+    expect(recheck.status).toBe(0);
+    expect(JSON.parse(recheck.stdout).summary.errors).toBe(0);
+    expect(JSON.parse(recheck.stdout).summary.score).toBe(91);
+
+    // Invalid flag combinations exit 2
+    expect(cli('check', file, '--write').status).toBe(2);
+    expect(cli('check', file, '--fix', '--dom-only').status).toBe(2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('check --dom-only checks non-ECharts page facts and reports dom-only metadata', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dashtaste-dom-'));
+  try {
+    const file = join(dir, 'non-echarts.json');
+    writeFileSync(
+      file,
+      JSON.stringify({
+        charts: [],
+        page: { background: '#ffffff' },
+        texts: [
+          {
+            selector: '.muted',
+            text: 'Active sessions',
+            color: '#cccccc',
+            background: '#ffffff',
+            fontSize: 13,
+            fontWeight: 400,
+          },
+        ],
+        emojis: [{ selector: 'h1', text: '🚀 Metrics' }],
+      }),
+    );
+
+    const jsonRun = cli('check', file, '--taste', 'ops-wall', '--dom-only', '--format', 'json');
+    expect(jsonRun.status).toBe(1);
+    const body = JSON.parse(jsonRun.stdout);
+    expect(body.inputs[0].mode).toBe('dom-only');
+    expect(body.inputs[0].echartsCount).toBe(0);
+    expect(body.inputs[0].chartsReviewed).toBe(0);
+    expect(body.inputs[0].note).toContain('DOM-only check (0 ECharts instances)');
+    const ids = body.inputs[0].findings.map((f: { ruleId: string }) => f.ruleId);
+    expect(ids).toContain('DT015');
+    expect(ids).toContain('DT021');
+    expect(ids).toContain('DT035');
+    expect(body.ran).not.toContain('DT001');
+
+    const textRun = cli('check', file, '--taste', 'ops-wall', '--dom-only');
+    expect(textRun.status).toBe(1);
+    expect(textRun.stdout).toContain('DOM-only check (0 ECharts instances)');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

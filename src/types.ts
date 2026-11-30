@@ -105,6 +105,7 @@ export interface CheckOptions {
   background?: string;
   disable?: string[];
   only?: string[];
+  domOnly?: boolean;
 }
 export type Severity = 'error' | 'warn' | 'info';
 /**

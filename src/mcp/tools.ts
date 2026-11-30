@@ -1,4 +1,5 @@
 import { review } from '../engine.js';
+import { fixOption } from '../fix.js';
 import { tasteSpecimen } from '../specimens.js';
 import { applyBundle, tasteDocument, writeApply } from '../taste-install.js';
 import {
@@ -44,7 +45,26 @@ export const mcpTools = [
   {
     name: 'check_taste',
     description:
-      'Check an ECharts option, option array, or page-facts envelope against one taste. Defaults to saas-dense. `--pack global` is saas-dense; `--pack cn` is cn-ecommerce. disable and only use the same rule ids as the CLI. An unknown id is named in the error. The result includes ruleset, ran, chartsReviewed, and findings with name and basis (constraint, heuristic, or taste). Basis does not change severity. An empty chart list can still score 100; that score is not a quality verdict. A rainbow palette is an error in every taste.',
+      'Check an ECharts option, option array, or page-facts envelope against one taste. Defaults to saas-dense. `--pack global` is saas-dense; `--pack cn` is cn-ecommerce. disable and only use the same rule ids as the CLI. An unknown id is named in the error. The result includes ruleset, ran, chartsReviewed, and findings with name and basis (constraint, heuristic, or taste). Basis does not change severity. Pass domOnly: true to run rendered DOM rules on non-ECharts page-facts envelopes without claiming ECharts charts were checked. An empty chart list can still score 100; that score is not a quality verdict. A rainbow palette is an error in every taste.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        option: {},
+        optionJson: { type: 'string' },
+        taste: { type: 'string', enum: tasteEnum },
+        pack: { type: 'string', enum: ['global', 'cn'] },
+        mode: { type: 'string', enum: ['light', 'dark'] },
+        disable: { type: 'array', items: { type: 'string' } },
+        only: { type: 'array', items: { type: 'string' } },
+        domOnly: { type: 'boolean' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'fix_taste',
+    description:
+      'Deterministically auto-fix safe mechanical ECharts option violations (palette, smooth lines, dense symbols, bar baseline, gradients, glow, single-series legend, bar width, animation) for one taste without inventing data. Returns { fixed, changes, before, after }.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -94,6 +114,31 @@ function optionFrom(args: Record<string, unknown>): unknown {
   throw new Error('option or optionJson is required');
 }
 
+function checkArgsFrom(args: Record<string, unknown>) {
+  const tasteArg = args.taste === undefined ? undefined : requireTaste(args.taste);
+  const rawPack = args.pack === undefined ? undefined : args.pack;
+  if (rawPack !== undefined && rawPack !== 'global' && rawPack !== 'cn')
+    throw new Error('Unknown pack');
+  const pack = rawPack as 'global' | 'cn' | undefined;
+  if (args.mode !== undefined && args.mode !== 'light' && args.mode !== 'dark')
+    throw new Error('mode must be light or dark');
+  const mode = args.mode as 'light' | 'dark' | undefined;
+  if (args.domOnly !== undefined && typeof args.domOnly !== 'boolean')
+    throw new Error('domOnly must be a boolean');
+  const taste = resolveTaste({
+    ...(pack ? { pack } : {}),
+    ...(tasteArg ? { taste: tasteArg } : {}),
+  });
+  return {
+    ...(pack ? { pack } : {}),
+    taste,
+    ...(mode ? { mode } : {}),
+    disable: ruleList(args.disable, 'disable'),
+    only: ruleList(args.only, 'only'),
+    ...(args.domOnly === true ? { domOnly: true } : {}),
+  };
+}
+
 /** Run one MCP tool. Throws on unknown tools and invalid arguments. */
 export async function callTool(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
   switch (name) {
@@ -103,24 +148,10 @@ export async function callTool(name: string, args: Record<string, unknown> = {})
       return tasteDocument(tastes[requireTaste(args.taste)]);
     case 'taste_example':
       return tasteSpecimen(requireTaste(args.taste));
-    case 'check_taste': {
-      const tasteArg = args.taste === undefined ? undefined : requireTaste(args.taste);
-      const pack = args.pack === undefined ? undefined : args.pack;
-      if (pack !== undefined && pack !== 'global' && pack !== 'cn') throw new Error('Unknown pack');
-      if (args.mode !== undefined && args.mode !== 'light' && args.mode !== 'dark')
-        throw new Error('mode must be light or dark');
-      const taste = resolveTaste({
-        ...(pack ? { pack } : {}),
-        ...(tasteArg ? { taste: tasteArg } : {}),
-      });
-      return review(optionFrom(args), {
-        ...(pack ? { pack } : {}),
-        taste,
-        ...(args.mode === 'light' || args.mode === 'dark' ? { mode: args.mode } : {}),
-        disable: ruleList(args.disable, 'disable'),
-        only: ruleList(args.only, 'only'),
-      });
-    }
+    case 'check_taste':
+      return review(optionFrom(args), checkArgsFrom(args));
+    case 'fix_taste':
+      return fixOption(optionFrom(args), checkArgsFrom(args));
     case 'apply_taste': {
       const taste = requireTaste(args.taste);
       if (args.out === undefined) return applyBundle(taste);

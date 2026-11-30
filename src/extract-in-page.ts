@@ -1,6 +1,6 @@
 import type { PageFacts } from './types.js';
 /** Runs in the page without closures over the host process. */
-export function extractInPage(): PageFacts {
+export function extractInPage(domOnly = false): PageFacts {
   const facts: PageFacts = {
     charts: [],
     texts: [],
@@ -127,7 +127,10 @@ export function extractInPage(): PageFacts {
     if (!text) return false;
     if (helperBoilerplate.test(text)) return true;
     const words = text.split(/\s+/).filter(Boolean);
-    if (/[.。]$/.test(text) && (words.length >= 4 || (/[\u3400-\u9fff]/.test(text) && text.length >= 8)))
+    if (
+      /[.。]$/.test(text) &&
+      (words.length >= 4 || (/[\u3400-\u9fff]/.test(text) && text.length >= 8))
+    )
       return true;
     return words.length >= 5;
   };
@@ -151,7 +154,9 @@ export function extractInPage(): PageFacts {
         !node.getClientRects().length
       )
         continue;
-      const text = ownText(node) || (node.hasAttribute('data-kpi-helper') ? node.textContent?.trim() || '' : '');
+      const text =
+        ownText(node) ||
+        (node.hasAttribute('data-kpi-helper') ? node.textContent?.trim() || '' : '');
       if (!text) continue;
       if (!node.hasAttribute('data-kpi-helper') && !looksLikeHelper(text)) continue;
       const path = selector(node);
@@ -159,7 +164,7 @@ export function extractInPage(): PageFacts {
       facts.helpers!.push({ selector: path, text });
     }
   }
-    // Chart facts preserve the live ECharts option for each mounted chart.
+  // Chart facts preserve the live ECharts option for each mounted chart.
   const echarts = (
     window as unknown as {
       echarts?: {
@@ -177,7 +182,7 @@ export function extractInPage(): PageFacts {
       };
     }
   ).echarts;
-  if (echarts)
+  if (!domOnly && echarts)
     for (const el of document.querySelectorAll('[_echarts_instance_]')) {
       const instance = echarts.getInstanceByDom(el);
       if (instance) {

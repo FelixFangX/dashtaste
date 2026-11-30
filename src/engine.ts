@@ -34,10 +34,32 @@ export function assertKnownRules(ids: readonly string[] | undefined, label: stri
 /** Shown when the input contains no chart and no finding. The score is still the finding formula. */
 export const emptyChartsNote = 'No charts reviewed. The score is not a quality verdict.';
 
+/** Shown when checking rendered DOM facts without ECharts options. */
+export const domOnlyNote = 'DOM-only check (0 ECharts instances). Chart-option rules were skipped.';
+
+/** Rules that inspect rendered DOM/page facts rather than ECharts options. */
+export const domRuleIds = new Set([
+  'DT013',
+  'DT014',
+  'DT015',
+  'DT017',
+  'DT018',
+  'DT019',
+  'DT020',
+  'DT021',
+  'DT022',
+  'DT027',
+  'DT028',
+  'DT029',
+  'DT035',
+]);
+
 function prepare(input: unknown, options: CheckOptions) {
   assertKnownRules(options.disable, 'disable');
   assertKnownRules(options.only, 'only');
-  const facts = normalizeInput(input);
+  const rawFacts = normalizeInput(input);
+  const domOnly = Boolean(options.domOnly);
+  const facts: PageFacts = domOnly ? { ...rawFacts, charts: [] } : rawFacts;
   const requestedPack = options.packOverlay?.extends ?? options.pack;
   const taste = resolveTaste({
     ...(requestedPack ? { pack: requestedPack } : {}),
@@ -57,10 +79,11 @@ function prepare(input: unknown, options: CheckOptions) {
   const selected = rules.filter(
     (rule) =>
       rule.packs.includes(settings.pack) &&
+      (!domOnly || domRuleIds.has(rule.id)) &&
       !settings.disable.includes(rule.id) &&
       (!options.only || options.only.includes(rule.id)),
   );
-  return { facts, settings, selected };
+  return { facts, settings, selected, domOnly };
 }
 
 export function check(input: unknown, options: CheckOptions = {}): Finding[] {
@@ -73,6 +96,8 @@ export interface Review {
   taste: TasteName;
   pack: PackName;
   mode: Mode;
+  checkMode?: 'dom-only';
+  echartsCount?: number;
   ran: string[];
   chartsReviewed: number;
   findings: Finding[];
@@ -83,7 +108,7 @@ export interface Review {
 
 /** Same selection and findings as check, plus the ruleset and the rule ids that ran. */
 export function review(input: unknown, options: CheckOptions = {}): Review {
-  const { facts, settings, selected } = prepare(input, options);
+  const { facts, settings, selected, domOnly } = prepare(input, options);
   const findings = selected.flatMap((rule) => rule.check(facts, settings));
   const summary = summarize(findings);
   const chartsReviewed = facts.charts.length;
@@ -92,12 +117,17 @@ export function review(input: unknown, options: CheckOptions = {}): Review {
     taste: settings.taste,
     pack: settings.pack,
     mode: settings.mode,
+    ...(domOnly ? { checkMode: 'dom-only' as const, echartsCount: 0 } : {}),
     ran: selected.map((rule) => rule.id),
     chartsReviewed,
     findings,
     summary,
     score: summary.score,
-    ...(chartsReviewed === 0 && findings.length === 0 ? { note: emptyChartsNote } : {}),
+    ...(domOnly
+      ? { note: domOnlyNote }
+      : chartsReviewed === 0 && findings.length === 0
+        ? { note: emptyChartsNote }
+        : {}),
   };
 }
 /** Score = 100 - 10 * errors - 3 * warnings - info, floored at zero. */
