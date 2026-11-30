@@ -1,0 +1,381 @@
+{
+  "kind": "deterministic-corpus-fixtures",
+  "description": "10 realistic AI-slop dashboard fixtures (8 ECharts auto-fix scenarios across global & CN tastes + 2 non-ECharts --dom-only React/Tailwind page-facts scenarios).",
+  "scenarios": [
+    {
+      "id": "echarts-default-rainbow-saas",
+      "kind": "echarts-fix",
+      "taste": "saas-dense",
+      "mode": "light",
+      "description": "Default ECharts rainbow palette with smooth lines, point symbols, and motion enabled.",
+      "expectedFixedRules": ["DT001", "DT002", "DT003", "DT004", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#F4F2EE",
+        "color": [
+          "#5470c6",
+          "#91cc75",
+          "#fac858",
+          "#ee6666",
+          "#73c0de",
+          "#3ba272",
+          "#fc8452",
+          "#9a60b4"
+        ],
+        "legend": { "show": true },
+        "xAxis": { "type": "category", "data": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
+        "yAxis": { "type": "value", "min": 0, "scale": false, "name": "MRR ($k)" },
+        "series": [
+          {
+            "type": "line",
+            "name": "Enterprise",
+            "smooth": true,
+            "data": [42, 48, 45, 51, 56, 54, 60],
+            "lineStyle": { "color": "#5470c6", "width": 2 }
+          },
+          {
+            "type": "line",
+            "name": "Self-serve",
+            "smooth": true,
+            "data": [28, 30, 32, 31, 35, 34, 38],
+            "lineStyle": { "color": "#91cc75", "width": 2 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-smooth-symbols-global-marketplace",
+      "kind": "echarts-fix",
+      "taste": "global-marketplace",
+      "mode": "light",
+      "description": "Marketplace cohort line chart with smooth spline, symbols on every datum, default colors, and animation.",
+      "expectedFixedRules": ["DT001", "DT003", "DT004", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#F3F6F8",
+        "xAxis": {
+          "type": "category",
+          "data": ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"]
+        },
+        "yAxis": { "type": "value", "min": 0, "scale": false, "name": "GMV (USD)" },
+        "series": [
+          {
+            "type": "line",
+            "name": "2025 Cohort",
+            "smooth": 0.4,
+            "data": [120, 145, 138, 160, 172, 168, 184, 190, 195, 204, 212, 225]
+          },
+          {
+            "type": "line",
+            "name": "2024 Cohort",
+            "smooth": 0.4,
+            "data": [95, 108, 112, 118, 124, 130, 132, 138, 141, 148, 152, 160]
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-truncated-baseline-exec-brief",
+      "kind": "echarts-fix",
+      "taste": "exec-brief",
+      "mode": "light",
+      "description": "Boardroom NRR bar chart with truncated value axis, oversized bars, redundant single-series legend, and animation.",
+      "expectedFixedRules": ["DT010", "DT023", "DT024", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#F7F4EF",
+        "color": ["#1C1917"],
+        "legend": { "show": true },
+        "xAxis": { "type": "category", "data": ["Q1", "Q2", "Q3", "Q4"] },
+        "yAxis": { "type": "value", "min": 95, "scale": true, "name": "NRR (%)" },
+        "series": [
+          {
+            "type": "bar",
+            "name": "Net Retention",
+            "data": [104, 107, 109, 112],
+            "barMaxWidth": 56,
+            "itemStyle": { "color": "#1C1917" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-glow-gradients-ops-wall",
+      "kind": "echarts-fix",
+      "taste": "ops-wall",
+      "mode": "dark",
+      "description": "Dark SRE ops-wall bar chart with linear gradient fill, neon glow shadowBlur, oversized barWidth, and animation.",
+      "expectedFixedRules": ["DT017", "DT018", "DT024", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#101614",
+        "color": ["#3DDC97", "#E6B15C"],
+        "legend": { "show": false },
+        "xAxis": { "type": "category", "data": ["API", "DB", "Queue", "CDN"] },
+        "yAxis": { "type": "value", "min": 0, "scale": false, "name": "P95 Latency (ms)" },
+        "series": [
+          {
+            "type": "bar",
+            "name": "P95",
+            "data": [42, 68, 29, 18],
+            "barWidth": 44,
+            "itemStyle": {
+              "color": {
+                "type": "linear",
+                "x": 0,
+                "y": 0,
+                "x2": 0,
+                "y2": 1,
+                "colorStops": [
+                  { "offset": 0, "color": "#3DDC97" },
+                  { "offset": 1, "color": "#101614" }
+                ]
+              },
+              "shadowBlur": 18,
+              "shadowColor": "rgba(61, 220, 151, 0.55)"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-single-series-legend-editorial",
+      "kind": "echarts-fix",
+      "taste": "editorial-data",
+      "mode": "light",
+      "description": "Editorial story line chart with redundant single-series legend, smooth curve, symbols, and motion.",
+      "expectedFixedRules": ["DT003", "DT004", "DT023", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#F6F1E8",
+        "color": ["#9A3412"],
+        "legend": { "show": true },
+        "graphic": [
+          {
+            "type": "text",
+            "left": 220,
+            "top": 24,
+            "style": { "text": "The Q3 spike is the lede.", "fill": "#1C1917", "fontSize": 12 }
+          }
+        ],
+        "xAxis": { "type": "category", "data": ["2020", "2021", "2022", "2023", "2024", "2025"] },
+        "yAxis": { "type": "value", "min": 0, "scale": false, "name": "Index (pts)" },
+        "series": [
+          {
+            "type": "line",
+            "name": "Adoption Index",
+            "smooth": true,
+            "data": [14, 22, 31, 48, 79, 86],
+            "lineStyle": { "color": "#9A3412", "width": 2 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-cn-gmv-bars-light",
+      "kind": "echarts-fix",
+      "taste": "cn-ecommerce",
+      "mode": "light",
+      "description": "CN ecommerce GMV bar chart with default ECharts color, truncated baseline, redundant legend, oversized bars, and motion.",
+      "expectedFixedRules": ["DT001", "DT010", "DT023", "DT024", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#F2F4F2",
+        "legend": { "show": true },
+        "xAxis": { "type": "category", "data": ["华东", "华南", "华北", "西南"] },
+        "yAxis": { "type": "value", "min": 200, "scale": true, "name": "成交额 (万)" },
+        "series": [
+          {
+            "type": "bar",
+            "name": "成交额",
+            "data": [320, 285, 260, 230],
+            "barWidth": 48,
+            "itemStyle": { "color": "#5470c6" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-cn-dark-glow-motion",
+      "kind": "echarts-fix",
+      "taste": "cn-ecommerce",
+      "mode": "dark",
+      "description": "CN dark command-screen chart with gradient bars, neon glow, oversized bars (clamped to 32 in cn dark), smooth line, symbols, and motion.",
+      "expectedFixedRules": ["DT003", "DT004", "DT017", "DT018", "DT024", "DT034"],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#121212",
+        "color": ["#3E6A88", "#C8372F"],
+        "legend": { "show": true },
+        "xAxis": { "type": "category", "data": ["双11", "双12", "年货节", "618"] },
+        "yAxis": { "type": "value", "min": 0, "scale": false, "name": "GMV (万)" },
+        "series": [
+          {
+            "type": "bar",
+            "name": "成交额",
+            "data": [540, 410, 380, 620],
+            "barWidth": 52,
+            "itemStyle": {
+              "color": {
+                "type": "linear",
+                "x": 0,
+                "y": 0,
+                "x2": 0,
+                "y2": 1,
+                "colorStops": [
+                  { "offset": 0, "color": "#3E6A88" },
+                  { "offset": 1, "color": "#20293A" }
+                ]
+              },
+              "shadowBlur": 20,
+              "shadowColor": "rgba(62, 106, 136, 0.6)"
+            }
+          },
+          {
+            "type": "line",
+            "name": "转化率",
+            "smooth": true,
+            "data": [42, 38, 35, 49],
+            "lineStyle": { "color": "#C8372F", "width": 2 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "echarts-kitchen-sink-slop-saas",
+      "kind": "echarts-fix",
+      "taste": "saas-dense",
+      "mode": "light",
+      "description": "Kitchen-sink AI-slop combo chart hitting every mechanical auto-fix rule while keeping semantic missing-unit finding honest.",
+      "expectedFixedRules": [
+        "DT001",
+        "DT002",
+        "DT003",
+        "DT004",
+        "DT010",
+        "DT017",
+        "DT018",
+        "DT024",
+        "DT034"
+      ],
+      "input": {
+        "animation": true,
+        "backgroundColor": "#ffffff",
+        "color": [
+          "#5470c6",
+          "#91cc75",
+          "#fac858",
+          "#ee6666",
+          "#73c0de",
+          "#3ba272",
+          "#fc8452",
+          "#9a60b4"
+        ],
+        "legend": { "show": true },
+        "xAxis": { "type": "category", "data": ["Mon", "Tue", "Wed", "Thu"] },
+        "yAxis": { "type": "value", "min": 100, "scale": true },
+        "series": [
+          {
+            "type": "bar",
+            "name": "Orders",
+            "data": [120, 180, 150, 210],
+            "barMaxWidth": 48,
+            "itemStyle": {
+              "color": {
+                "type": "linear",
+                "x": 0,
+                "y": 0,
+                "x2": 0,
+                "y2": 1,
+                "colorStops": [
+                  { "offset": 0, "color": "#5470c6" },
+                  { "offset": 1, "color": "#91cc75" }
+                ]
+              },
+              "shadowBlur": 18,
+              "shadowColor": "rgba(84, 112, 198, 0.5)"
+            }
+          },
+          {
+            "type": "line",
+            "name": "Target",
+            "smooth": true,
+            "data": [110, 160, 140, 190],
+            "lineStyle": { "width": 2, "color": "#5470c6" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dom-only-react-tailwind-saas",
+      "kind": "dom-only",
+      "taste": "saas-dense",
+      "mode": "light",
+      "description": "Non-ECharts React/Tailwind SaaS dashboard with low contrast, KPI overload, rainbow KPI accents, emoji heading, non-tabular numerals, flat hierarchy, and helper caption.",
+      "expectedTriggeredRules": ["DT015", "DT019", "DT020", "DT021", "DT027", "DT028", "DT029"],
+      "input": {
+        "charts": [],
+        "page": { "background": "#ffffff" },
+        "texts": [
+          {
+            "selector": ".subtitle",
+            "text": "Active workspaces this week",
+            "color": "#cccccc",
+            "background": "#ffffff",
+            "fontSize": 13,
+            "fontWeight": 400
+          }
+        ],
+        "kpis": [
+          { "selector": "#kpi-1", "text": "$42,100", "color": "#e11d48", "fontSize": 28 },
+          { "selector": "#kpi-2", "text": "1,240", "color": "#2563eb", "fontSize": 28 },
+          { "selector": "#kpi-3", "text": "98.4%", "color": "#16a34a", "fontSize": 28 },
+          { "selector": "#kpi-4", "text": "312ms", "color": "#111111", "fontSize": 28 },
+          { "selector": "#kpi-5", "text": "99.9%", "color": "#111111", "fontSize": 28 },
+          { "selector": "#kpi-6", "text": "4.2k", "color": "#111111", "fontSize": 28 },
+          { "selector": "#kpi-7", "text": "18", "color": "#111111", "fontSize": 28 }
+        ],
+        "emojis": [{ "selector": "h1", "text": "🚀 Revenue Overview" }],
+        "helpers": [
+          {
+            "selector": ".kpi-help",
+            "text": "Trending up this month compared to last month."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dom-only-react-tailwind-ops-wall",
+      "kind": "dom-only",
+      "taste": "ops-wall",
+      "mode": "dark",
+      "description": "Non-ECharts React/Tailwind ops status page shipped on bright white ground under ops-wall, with low-contrast caption, emoji heading, non-tabular latency KPIs, and helper copy.",
+      "expectedTriggeredRules": ["DT015", "DT021", "DT027", "DT029", "DT035"],
+      "input": {
+        "charts": [],
+        "page": { "background": "#ffffff" },
+        "texts": [
+          {
+            "selector": ".status-meta",
+            "text": "Last incident synced 2 minutes ago",
+            "color": "#d4d4d8",
+            "background": "#ffffff",
+            "fontSize": 12,
+            "fontWeight": 400
+          }
+        ],
+        "kpis": [
+          { "selector": "#ops-p95", "text": "142ms", "color": "#111111", "fontSize": 32 },
+          { "selector": "#ops-err", "text": "0.14%", "color": "#111111", "fontSize": 24 }
+        ],
+        "emojis": [{ "selector": "h1", "text": "🔥 Incident Command Wall" }],
+        "helpers": [
+          {
+            "selector": ".ops-note",
+            "text": "Monitor service health across regions in real time."
+          }
+        ]
+      }
+    }
+  ]
+}
