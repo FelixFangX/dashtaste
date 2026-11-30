@@ -10,10 +10,10 @@ Same pattern as the [store cn case](store-cn.md): identical fictional data, ungu
 
 | Variant | Errors | Warnings | Score |
 | ------- | ------ | -------- | ----- |
-| before  | 37     | 55       | 0     |
+| before  | 41     | 59       | 0     |
 | after   | 0      | 0        | 100   |
 
-Before rule IDs: DT001, DT002, DT003, DT004, DT005, DT006, DT008, DT009, DT010, DT011, DT013, DT015, DT017, DT018, DT021, DT024, DT026, DT027, DT028, DT029.
+Before rule IDs: DT001, DT002, DT003, DT004, DT005, DT006, DT008, DT009, DT010, DT011, DT013, DT015, DT017, DT018, DT021, DT024, DT026, DT027, DT028, DT029, DT030, DT038.
 
 ## Notes
 
@@ -23,8 +23,8 @@ Before rule IDs: DT001, DT002, DT003, DT004, DT005, DT006, DT008, DT009, DT010, 
 
 ## Images
 
-| Before | After | Side-by-side |
-| ------ | ----- | ------------ |
+| Before                                   | After                                  | Side-by-side                                        |
+| ---------------------------------------- | -------------------------------------- | --------------------------------------------------- |
 | ![before](../../gallery/saas-before.png) | ![after](../../gallery/saas-after.png) | [wide compare](../../gallery/compare/saas-wide.png) |
 
 ## Reproduce

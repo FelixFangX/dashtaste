@@ -10,10 +10,10 @@ Unguided agent defaults tend to look like a template: rainbow series, smooth lin
 
 | Variant | Errors | Warnings | Score |
 | ------- | ------ | -------- | ----- |
-| before  | 47     | 71       | 0     |
+| before  | 49     | 73       | 0     |
 | after   | 0      | 0        | 100   |
 
-Before rule IDs (from `results.json`): DT001, DT002, DT003, DT004, DT005, DT008, DT009, DT010, DT013, DT015, DT016, DT017, DT018, DT021, DT022, DT023, DT024, DT027, DT028, DT029.
+Before rule IDs (from `results.json`): DT001, DT002, DT003, DT004, DT005, DT008, DT009, DT010, DT013, DT015, DT016, DT017, DT018, DT021, DT022, DT023, DT024, DT027, DT028, DT029, DT030, DT038.
 
 ## What the before page trips on
 
@@ -40,8 +40,8 @@ After score 100 means these rules are satisfied for this HTML page. It is not a 
 
 ## Images
 
-| Before | After | Side-by-side |
-| ------ | ----- | ------------ |
+| Before                                    | After                                   | Side-by-side                                         |
+| ----------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
 | ![before](../../gallery/store-before.png) | ![after](../../gallery/store-after.png) | [wide compare](../../gallery/compare/store-wide.png) |
 
 ## Reproduce

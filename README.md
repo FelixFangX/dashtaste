@@ -165,10 +165,10 @@ Gallery data is fictional, seeded in [gallery/data.mjs](gallery/data.mjs). Each 
 
 | Dashboard | Pack, mode          | Before                                  | After     |
 | --------- | ------------------- | --------------------------------------- | --------- |
-| saas      | global, light       | 37 errors, 55 warnings, 2 info, score 0 | score 100 |
-| finance   | global, dark        | 7 errors, 46 warnings, 1 info, score 0  | score 100 |
-| store     | cn, light           | 47 errors, 71 warnings, 2 info, score 0 | score 100 |
-| live      | cn, dark, 1920×1080 | 37 errors, 88 warnings, 1 info, score 0 | score 100 |
+| saas      | global, light       | 41 errors, 59 warnings, 2 info, score 0 | score 100 |
+| finance   | global, dark        | 10 errors, 49 warnings, 1 info, score 0 | score 100 |
+| store     | cn, light           | 49 errors, 73 warnings, 2 info, score 0 | score 100 |
+| live      | cn, dark, 1920×1080 | 39 errors, 90 warnings, 1 info, score 0 | score 100 |
 
 Walkthroughs: [docs/cases](docs/cases/).
 
