@@ -57,6 +57,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "node scripts/run-eval.mjs",
     "lint-skills": "vitest run test/skills.test.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
