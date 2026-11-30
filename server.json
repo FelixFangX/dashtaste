@@ -7,14 +7,14 @@
     "url": "https://github.com/FelixFangX/dashtaste",
     "source": "github"
   },
-  "version": "0.0.8",
+  "version": "0.0.9",
   "websiteUrl": "https://dashtaste.ledring.dev",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "dashtaste",
-      "version": "0.0.8",
+      "version": "0.0.9",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
