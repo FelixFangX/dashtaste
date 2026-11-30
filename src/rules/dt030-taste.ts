@@ -112,6 +112,21 @@ export const dt035: Rule = tasteRule(
     const { ground, groundMinL, groundMaxL } = taste.composition;
     if (ground === 'any') return;
     const fallback = context.mode === 'dark' ? '#141412' : '#F7F5F1';
+    if (facts.charts.length === 0) {
+      const color = context.background ?? facts.page?.background;
+      if (!color) return;
+      const value = luminance(color);
+      if (Number.isNaN(value)) return;
+      const darkFail = ground === 'dark' && value > groundMaxL;
+      const paperFail = ground === 'paper' && value < groundMinL;
+      if (darkFail || paperFail)
+        emit(
+          'page',
+          `${taste.id} ground is ${ground}; background luminance is ${value.toFixed(2)}`,
+          darkFail ? 'error' : 'warn',
+        );
+      return;
+    }
     facts.charts.forEach((chart, index) => {
       const color =
         context.background ??

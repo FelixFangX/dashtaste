@@ -5,7 +5,14 @@ import type { PageFacts } from './types.js';
 import { extractInPage } from './extract-in-page.js';
 export { extractInPage } from './extract-in-page.js';
 
-export async function extractPage(input: string): Promise<PageFacts> {
+export interface ExtractPageOptions {
+  domOnly?: boolean;
+}
+
+export async function extractPage(
+  input: string,
+  options: ExtractPageOptions = {},
+): Promise<PageFacts> {
   let chromium;
   try {
     ({ chromium } = await import('playwright-core'));
@@ -34,7 +41,7 @@ export async function extractPage(input: string): Promise<PageFacts> {
       timeout: 30000,
     });
     await page.waitForTimeout(500);
-    return await page.evaluate(extractInPage);
+    return await page.evaluate(extractInPage, Boolean(options.domOnly));
   } finally {
     await browser.close();
   }

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises';
-import { assertKnownRules, review, summarize } from './engine.js';
+import { readFile, writeFile } from 'node:fs/promises';
+import { assertKnownRules, review, summarize, type Review } from './engine.js';
+import { fixOption, type FixChange } from './fix.js';
 import { rules } from './rules/index.js';
 import {
   getResolvedPack,
@@ -13,16 +14,17 @@ import { extractPage } from './extract.js';
 import { tasteSpecimen } from './specimens.js';
 import { tasteDocument, writeApply } from './taste-install.js';
 import { isTaste, resolveTaste, tasteCatalog, tastes, type TasteName } from './tastes.js';
-import type { Finding } from './types.js';
+import type { Finding, PageFacts } from './types.js';
 import { createRequire } from 'node:module';
 const version = createRequire(import.meta.url)('../package.json').version as string;
 const help: Record<string, string> = {
-  main: 'Usage: dashtaste <tastes|check|rules|tokens|example|apply|mcp> --help',
-  mcp: 'Usage: dashtaste mcp\nStart the stdio MCP server. Tools: list_tastes, taste_tokens, taste_example, check_taste, apply_taste.',
+  main: 'Usage: dashtaste <tastes|check|fix|rules|tokens|example|apply|mcp> --help',
+  mcp: 'Usage: dashtaste mcp\nStart the stdio MCP server. Tools: list_tastes, taste_tokens, taste_example, check_taste, fix_taste, apply_taste.',
   tastes:
     'Usage: dashtaste tastes [--format text|json]\nList the six named tastes, their schools, and the rules the checker enforces.',
   check:
-    'Usage: dashtaste check <file|url...> [--taste saas-dense|exec-brief|ops-wall|cn-ecommerce|global-marketplace|editorial-data] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex]\nCheck options, option arrays, or page facts. --pack global aliases saas-dense. --pack cn aliases cn-ecommerce. With neither flag, the taste is saas-dense. Exit: 0 pass, 1 findings exceed limit, 2 invalid input. JSON adds ruleset, mode, ran, and chartsReviewed. A finding adds name and basis (constraint, heuristic, or taste). Basis does not change the exit code. An unknown rule id is named in the error. An empty chart list still scores from the findings and says that no charts were reviewed. Set NO_COLOR to disable ANSI colour; CHROME_PATH selects the browser.',
+    'Usage: dashtaste check <file|url...> [--taste saas-dense|exec-brief|ops-wall|cn-ecommerce|global-marketplace|editorial-data] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex] [--fix] [--write] [--dom-only]\nCheck options, option arrays, or page facts. --pack global aliases saas-dense. --pack cn aliases cn-ecommerce. With neither flag, the taste is saas-dense. --fix applies safe mechanical ECharts fixes (combine with --write to update JSON files in place). --dom-only runs rendered DOM rules without ECharts (also auto-enabled for HTML/URL pages with 0 ECharts instances). Exit: 0 pass, 1 findings exceed limit, 2 invalid input. JSON adds ruleset, mode, ran, and chartsReviewed. A finding adds name and basis (constraint, heuristic, or taste). Basis does not change the exit code. An unknown rule id is named in the error. An empty chart list still scores from the findings and says that no charts were reviewed. Set NO_COLOR to disable ANSI colour; CHROME_PATH selects the browser.',
+  fix: 'Usage: dashtaste fix <file...> [--taste saas-dense|exec-brief|ops-wall|cn-ecommerce|global-marketplace|editorial-data] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json] [--write] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex]\nDeterministically auto-fix safe mechanical ECharts violations and re-check the result. Use --write to save changes back to JSON files.',
   rules:
     'Usage: dashtaste rules [--taste <name>] [--pack global|cn] [--pack-file path.json] [--format text|json]\nList rule metadata in rule order. --taste, --pack, and --pack-file list only the rules check runs for that pack.',
   tokens:
@@ -47,6 +49,21 @@ function parseArgs(command: string | undefined, args: string[]) {
       'disable',
       'only',
       'background',
+      'fix',
+      'write',
+      'dom-only',
+    ],
+    fix: [
+      'pack-file',
+      'pack',
+      'taste',
+      'mode',
+      'format',
+      'max-warnings',
+      'disable',
+      'only',
+      'background',
+      'write',
     ],
     rules: ['pack-file', 'pack', 'taste', 'format'],
     tokens: ['pack-file', 'pack', 'taste', 'mode', 'format'],
@@ -55,16 +72,25 @@ function parseArgs(command: string | undefined, args: string[]) {
     apply: ['taste', 'out'],
     mcp: [],
   };
+  const booleanFlags: Record<string, string[]> = {
+    check: ['fix', 'write', 'dom-only'],
+    fix: ['write'],
+  };
   if (!command || !allowed[command])
     throw new Error(
-      'usage: dashtaste tastes | check <file|url...> | rules | tokens | example --taste <name> | apply --taste <name> | mcp',
+      'usage: dashtaste tastes | check <file|url...> | fix <file...> | rules | tokens | example --taste <name> | apply --taste <name> | mcp',
     );
   for (let i = 0; i < args.length; i++) {
     if (args[i].startsWith('--')) {
       const key = args[i].slice(2);
-      if (!allowed[command].includes(key) || !args[i + 1] || args[i + 1].startsWith('--'))
-        throw new Error(`invalid option: ${args[i]}`);
-      flags[key] = args[++i];
+      if (!allowed[command].includes(key)) throw new Error(`invalid option: ${args[i]}`);
+      if (booleanFlags[command]?.includes(key)) {
+        flags[key] = 'true';
+      } else {
+        if (!args[i + 1] || args[i + 1].startsWith('--'))
+          throw new Error(`invalid option: ${args[i]}`);
+        flags[key] = args[++i];
+      }
     } else inputs.push(args[i]);
   }
   return { flags, inputs };
@@ -168,8 +194,10 @@ async function main() {
     console.log(`Wrote ${written.wrote.join(' and ')} for ${written.taste}`);
     return;
   }
-  if (!['check', 'rules', 'tokens'].includes(command ?? '')) throw new Error('unexpected input');
-  if (command !== 'check' && inputs.length) throw new Error('unexpected input');
+  if (!['check', 'fix', 'rules', 'tokens'].includes(command ?? ''))
+    throw new Error('unexpected input');
+  if (command !== 'check' && command !== 'fix' && inputs.length)
+    throw new Error('unexpected input');
   if (command === 'tokens') {
     if (!flags.pack && !packOverlay && !flags.taste)
       throw new Error('tokens requires --taste, --pack, or --pack-file');
@@ -207,7 +235,12 @@ async function main() {
     );
     return;
   }
-  if (!inputs.length) throw new Error('check requires at least one input');
+  if (!inputs.length) throw new Error(`${command} requires at least one input`);
+  const isFix = command === 'fix' || flags.fix === 'true';
+  const writeBack = flags.write === 'true';
+  const explicitDomOnly = flags['dom-only'] === 'true';
+  if (writeBack && !isFix) throw new Error('--write requires --fix');
+  if (isFix && explicitDomOnly) throw new Error('--fix cannot be combined with --dom-only');
   const max = flags['max-warnings'] === undefined ? Infinity : Number(flags['max-warnings']);
   if (max < 0 || (!Number.isInteger(max) && max !== Infinity) || flags['max-warnings'] === '')
     throw new Error('max-warnings must be a non-negative integer');
@@ -221,8 +254,106 @@ async function main() {
     only = ids('only');
   if (flags.background && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(flags.background))
     throw new Error('background must be a hex colour');
+
+  if (isFix) {
+    const fixResults: {
+      input: string;
+      fixed: unknown;
+      changes: FixChange[];
+      before: Review;
+      after: Review;
+      wrote?: string;
+    }[] = [];
+    let ruleset = '';
+    let ran: string[] = [];
+    for (const input of inputs) {
+      const isPageInput = /^https?:\/\//i.test(input) || /\.html?$/i.test(input);
+      if (isPageInput && writeBack) throw new Error('--write requires JSON file input');
+      let data: unknown;
+      if (isPageInput) data = await extractPage(input);
+      else {
+        try {
+          data = JSON.parse(await readFile(input, 'utf8'));
+        } catch (error) {
+          throw new Error(`cannot read JSON input ${input}: ${(error as Error).message}`);
+        }
+      }
+      const fixedResult = fixOption(data, {
+        ...(requestedPack ? { pack: requestedPack } : {}),
+        taste,
+        packOverlay,
+        ...(flags.mode ? { mode: flags.mode as Mode } : {}),
+        disable,
+        only,
+        background: flags.background,
+      });
+      if (writeBack) {
+        await writeFile(input, `${JSON.stringify(fixedResult.fixed, null, 2)}\n`, 'utf8');
+      }
+      ruleset = fixedResult.after.ruleset;
+      ran = fixedResult.after.ran;
+      fixResults.push({
+        input,
+        fixed: fixedResult.fixed,
+        changes: fixedResult.changes,
+        before: fixedResult.before,
+        after: fixedResult.after,
+        ...(writeBack ? { wrote: input } : {}),
+      });
+    }
+    const summary = summarize(fixResults.flatMap((r) => r.after.findings));
+    const beforeSummary = summarize(fixResults.flatMap((r) => r.before.findings));
+    if (format === 'json')
+      console.log(
+        JSON.stringify(
+          {
+            version,
+            ruleset,
+            pack,
+            taste,
+            mode,
+            ran,
+            ...(packOverlay ? { packFile: packOverlay.id } : {}),
+            inputs: fixResults,
+            summary,
+          },
+          null,
+          2,
+        ),
+      );
+    else {
+      const tty = process.stdout.isTTY && process.env.NO_COLOR === undefined;
+      let totalChanges = 0;
+      for (const result of fixResults) {
+        console.log(result.input);
+        for (const change of result.changes) {
+          totalChanges += 1;
+          const label = tty ? `\x1b[32mfixed\x1b[0m` : 'fixed';
+          console.log(`  ${label}  ${change.ruleId}  ${change.path}  ${change.summary}`);
+        }
+        if (result.wrote) console.log(`  wrote  ${result.wrote}`);
+        if (result.after.note) console.log(`  ${result.after.note}`);
+        for (const f of result.after.findings) {
+          const label = tty
+            ? `\x1b[${f.severity === 'error' ? 31 : f.severity === 'warn' ? 33 : 36}m${f.severity}\x1b[0m`
+            : f.severity;
+          console.log(
+            `  ${label}  ${f.ruleId}  ${f.name}  ${f.basis}  ${f.path}  ${f.message}  → ${f.fix.replace('<pack>', pack)}`,
+          );
+        }
+      }
+      console.log(
+        `Fixed ${totalChanges} issue${totalChanges === 1 ? '' : 's'} · ${summary.errors} error${summary.errors === 1 ? '' : 's'}, ${summary.warnings} warning${summary.warnings === 1 ? '' : 's'} · score ${beforeSummary.score}/100 → ${summary.score}/100 · ${taste}`,
+      );
+    }
+    process.exitCode = summary.errors > 0 || summary.warnings > max ? 1 : 0;
+    return;
+  }
+
   const results: {
     input: string;
+    mode?: 'dom-only';
+    echartsCount?: number;
     findings: Finding[];
     score: number;
     chartsReviewed: number;
@@ -231,8 +362,9 @@ async function main() {
   let ruleset = '';
   let ran: string[] = [];
   for (const input of inputs) {
+    const isPageInput = /^https?:\/\//i.test(input) || /\.html?$/i.test(input);
     let data: unknown;
-    if (/^https?:\/\//i.test(input) || /\.html?$/i.test(input)) data = await extractPage(input);
+    if (isPageInput) data = await extractPage(input, { domOnly: explicitDomOnly });
     else {
       try {
         data = JSON.parse(await readFile(input, 'utf8'));
@@ -240,6 +372,11 @@ async function main() {
         throw new Error(`cannot read JSON input ${input}: ${(error as Error).message}`);
       }
     }
+    const useDomOnly =
+      explicitDomOnly ||
+      (isPageInput &&
+        Array.isArray((data as PageFacts).charts) &&
+        (data as PageFacts).charts.length === 0);
     const report = review(data, {
       ...(requestedPack ? { pack: requestedPack } : {}),
       taste,
@@ -248,11 +385,13 @@ async function main() {
       disable,
       only,
       background: flags.background,
+      ...(useDomOnly ? { domOnly: true } : {}),
     });
     ruleset = report.ruleset;
     ran = report.ran;
     results.push({
       input,
+      ...(report.checkMode === 'dom-only' ? { mode: 'dom-only' as const, echartsCount: 0 } : {}),
       findings: report.findings,
       score: report.score,
       chartsReviewed: report.chartsReviewed,

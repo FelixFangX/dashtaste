@@ -50,9 +50,15 @@ The [demo](https://dashtaste.ledring.dev) opens on the six tastes. Before is the
 npx dashtaste check dashboard.json --taste saas-dense
 npx dashtaste check dashboard.json --pack cn
 npx dashtaste check dashboard.json --taste cn-ecommerce --format json
+npx dashtaste check dashboard.json --taste saas-dense --fix --write
+npx dashtaste check https://example.com/dashboard --taste ops-wall --dom-only
 ```
 
 Node 20 or newer. Input is one ECharts option, an array of options, or a page-facts envelope. A URL or HTML file also needs the optional `playwright-core` dependency and a local Chromium (`CHROME_PATH`).
+
+`--fix` (or `dashtaste fix <file>`) deterministically fixes safe mechanical ECharts violations — default/rainbow palettes (`DT001`/`DT002`), smooth lines (`DT003`), dense symbols (`DT004`), non-zero bar baselines (`DT010`), gradient fills and glow (`DT017`/`DT018`), redundant single-series legends (`DT023`), oversized bar widths (`DT024`), and motion (`DT034`). Semantic and data issues (missing units, raw large numbers, chart structure) remain reported unchanged. Add `--write` to update JSON files in place.
+
+`--dom-only` checks rendered DOM rules (`DT013`–`DT015`, `DT017`–`DT022`, `DT027`–`DT029`, `DT035`) on non-ECharts dashboards (React, Recharts, Tremor, Chart.js, Tailwind) and reports `mode: "dom-only"` and `echartsCount: 0` without claiming ECharts charts were reviewed. HTML files and URLs with zero ECharts instances fall back to DOM-only mode automatically.
 
 From a checkout:
 
@@ -207,7 +213,8 @@ From a checkout: `pnpm install && pnpm build`, then `node dist/cli.js mcp` or `n
 - `list_tastes` returns the six schools, tokens, composition, and the rules sentence.
 - `taste_tokens` takes `{ "taste": "editorial-data" }`. Same payload as `tokens --taste`.
 - `taste_example` takes `{ "taste": "ops-wall" }` and returns an option that scores 100.
-- `check_taste` takes `option` or `optionJson`, plus optional `taste`, `pack`, and `mode`. The default taste is `saas-dense`. A rainbow palette is an error.
+- `check_taste` takes `option` or `optionJson`, plus optional `taste`, `pack`, `mode`, and `domOnly`. The default taste is `saas-dense`. A rainbow palette is an error.
+- `fix_taste` takes `option` or `optionJson`, plus optional `taste`, `pack`, and `mode`. Fixes safe mechanical ECharts violations and returns `{ fixed, changes, before, after }`.
 - `apply_taste` takes `{ "taste": "cn-ecommerce" }` and returns the `tokens.json` and `example.json` bodies. `out` also writes those files.
 
 0.0.8. Rules can change in any 0.x release.
