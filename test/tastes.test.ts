@@ -14,7 +14,7 @@ const acceptable = (style: ReturnType<typeof tasteSpecimen>, taste: TasteName) =
 };
 
 describe('named tastes', () => {
-  it('ships six schools and maps the old packs onto two of them', () => {
+  it('ships nine schools and maps the old packs onto two of them', () => {
     expect(tasteNames).toEqual([
       'saas-dense',
       'exec-brief',
@@ -22,6 +22,9 @@ describe('named tastes', () => {
       'cn-ecommerce',
       'global-marketplace',
       'editorial-data',
+      'saas-exec',
+      'ops-sre',
+      'cn-finance',
     ]);
     expect(packAlias).toEqual({ global: 'saas-dense', cn: 'cn-ecommerce' });
     expect(tastes['saas-dense'].packAlias).toBe('global');
@@ -207,5 +210,62 @@ describe('named tastes', () => {
     expect(check(kpis, { taste: 'exec-brief', only: ['DT019'] })).toHaveLength(1);
     expect(check(kpis, { taste: 'ops-wall', mode: 'dark', only: ['DT019'] })).toEqual([]);
     expect(check(kpis, { taste: 'saas-dense', only: ['DT019'] })).toEqual([]);
+  });
+
+  it('enforces vertical domain contracts for saas-exec, ops-sre, and cn-finance', () => {
+    // saas-exec requires currency on value axes and paper ground
+    expect(
+      check(tasteSpecimen('saas-dense'), { taste: 'saas-exec' }).some((f) => f.ruleId === 'DT036'),
+    ).toBe(true);
+    expect(
+      check(tasteSpecimen('ops-sre'), { taste: 'saas-exec' }).some((f) => f.ruleId === 'DT035'),
+    ).toBe(true);
+    expect(check(tasteSpecimen('saas-exec'), { taste: 'saas-exec' })).toEqual([]);
+
+    // ops-sre requires dark ground (error on light) and at least 1 SLO threshold annotation
+    const opsBare = tasteSpecimen('ops-sre', { annotations: 0 });
+    expect(check(opsBare, { taste: 'ops-sre' }).some((f) => f.ruleId === 'DT033')).toBe(true);
+    expect(
+      check(tasteSpecimen('saas-exec'), { taste: 'ops-sre' }).some(
+        (f) => f.ruleId === 'DT035' && f.severity === 'error',
+      ),
+    ).toBe(true);
+    expect(check(tasteSpecimen('ops-sre'), { taste: 'ops-sre' })).toEqual([]);
+
+    // cn-finance uses cn basePack (red-up deltas, 万/亿, DT022 CJK) + currency required
+    expect(tastes['cn-finance'].basePack).toBe('cn');
+    expect(tastes['cn-finance'].composition.numberSystem).toBe('wan-yi');
+    expect(tastes['cn-finance'].composition.currency).toBe(true);
+    expect(check(tasteSpecimen('cn-finance'), { taste: 'cn-finance' })).toEqual([]);
+    expect(
+      check(
+        {
+          charts: [
+            {
+              option: tasteSpecimen('cn-finance') as Record<string, unknown>,
+            },
+          ],
+          deltas: [
+            { selector: '.up', text: '▲ 4.2%', color: tastes['cn-finance'].tokens.up },
+            { selector: '.down', text: '▼ 1.8%', color: tastes['cn-finance'].tokens.down },
+          ],
+        },
+        { taste: 'cn-finance' },
+      ),
+    ).toEqual([]);
+    // Rejects green-up delta under cn-finance
+    expect(
+      check(
+        {
+          charts: [{ option: tasteSpecimen('cn-finance') as Record<string, unknown> }],
+          deltas: [{ selector: '.up', text: '▲ 4.2%', color: '#157A4C' }],
+        },
+        { taste: 'cn-finance', only: ['DT013'] },
+      ),
+    ).toHaveLength(1);
+    // Rejects K/M formatter under cn-finance
+    expect(
+      check(tasteSpecimen('saas-exec'), { taste: 'cn-finance' }).some((f) => f.ruleId === 'DT012'),
+    ).toBe(true);
   });
 });

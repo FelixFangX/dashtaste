@@ -6,7 +6,10 @@ export type TasteName =
   | 'ops-wall'
   | 'cn-ecommerce'
   | 'global-marketplace'
-  | 'editorial-data';
+  | 'editorial-data'
+  | 'saas-exec'
+  | 'ops-sre'
+  | 'cn-finance';
 
 export interface TasteTokens {
   paper: string;
@@ -270,6 +273,113 @@ export const tastes: Record<TasteName, Taste> = {
       maxCategorical: 3,
       numberSystem: 'k-m-b',
       currency: false,
+      funnel: null,
+      maxFunnels: 0,
+    },
+  },
+  'saas-exec': {
+    id: 'saas-exec',
+    title: 'SaaS exec',
+    school: 'Financial executive brief',
+    summary:
+      'Financial executive brief — restrained monochrome, muted emerald/crimson deltas, currency on every axis.',
+    chips: 'ARR vs Plan · $M · ≤3 charts',
+    basePack: 'global',
+    defaultMode: 'light',
+    tokens: {
+      paper: '#F8F7F4',
+      ink: '#18181B',
+      muted: '#52525B',
+      hairline: '#E4E2DC',
+      brand: '#18181B',
+      up: '#146B52',
+      down: '#9B2335',
+      categorical: ['#18181B', '#64748B', '#146B52'],
+    },
+    composition: {
+      ...quiet,
+      ground: 'paper',
+      maxCharts: 3,
+      maxSeries: 2,
+      maxKpis: 4,
+      maxAnnotations: 2,
+      minAnnotations: 0,
+      maxHueBuckets: 2,
+      maxCategorical: 3,
+      numberSystem: 'k-m-b',
+      currency: true,
+      funnel: null,
+      maxFunnels: 0,
+    },
+  },
+  'ops-sre': {
+    id: 'ops-sre',
+    title: 'Ops SRE',
+    school: 'Latency and SLO',
+    summary:
+      'SRE telemetry — high-legibility latency percentiles, error-budget palette, and an explicit SLO threshold.',
+    chips: 'p50 / p95 / p99 · SLO markLine · dark ground',
+    basePack: 'global',
+    defaultMode: 'dark',
+    tokens: {
+      paper: '#0D1117',
+      ink: '#E6EDF3',
+      muted: '#8B949E',
+      hairline: '#21262D',
+      brand: '#38BDF8',
+      up: '#2DD4BF',
+      down: '#F43F5E',
+      categorical: ['#38BDF8', '#F59E0B', '#F43F5E', '#94A3B8'],
+    },
+    composition: {
+      ...quiet,
+      ground: 'dark',
+      groundMinL: 0,
+      groundMaxL: 0.15,
+      maxCharts: 6,
+      maxSeries: 3,
+      maxKpis: 6,
+      maxAnnotations: 6,
+      minAnnotations: 1,
+      maxHueBuckets: 4,
+      maxCategorical: 4,
+      numberSystem: 'k-m-b',
+      currency: false,
+      funnel: null,
+      maxFunnels: 0,
+    },
+  },
+  'cn-finance': {
+    id: 'cn-finance',
+    title: 'CN finance',
+    school: 'Securities and wealth',
+    summary:
+      'Chinese financial analytics — red-up/green-down deltas, 万/亿 scale, and ¥ currency on every value axis.',
+    chips: '¥ 万/亿 · red-up · ≤2 series',
+    basePack: 'cn',
+    defaultMode: 'light',
+    tokens: {
+      paper: '#F7F6F2',
+      ink: '#18181B',
+      muted: '#575652',
+      hairline: '#E3E1DA',
+      brand: '#1E3A5F',
+      up: '#C42B28',
+      down: '#157A4C',
+      categorical: ['#1E3A5F', '#C42B28', '#7D6B4F', '#52606D'],
+    },
+    composition: {
+      ...quiet,
+      ground: 'paper',
+      maxCharts: 6,
+      maxSeries: 2,
+      maxKpis: 6,
+      maxAnnotations: 4,
+      minAnnotations: 0,
+      maxHueBuckets: 3,
+      maxCategorical: 4,
+      numberSystem: 'wan-yi',
+      currency: true,
       funnel: null,
       maxFunnels: 0,
     },

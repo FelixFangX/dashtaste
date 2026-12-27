@@ -1,5 +1,6 @@
 import { review } from '../engine.js';
 import { fixOption } from '../fix.js';
+import { reviewRecharts, type RechartsInput } from '../recharts.js';
 import { tasteSpecimen } from '../specimens.js';
 import { applyBundle, tasteDocument, writeApply } from '../taste-install.js';
 import {
@@ -17,7 +18,7 @@ export const mcpTools = [
   {
     name: 'list_tastes',
     description:
-      'List the six dashtaste schools: id, tokens, composition, and the rules sentence. Pick one before building a dashboard.',
+      'List all named dashtaste schools: id, tokens, composition, and the rules sentence. Pick one before building a dashboard.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -57,6 +58,26 @@ export const mcpTools = [
         disable: { type: 'array', items: { type: 'string' } },
         only: { type: 'array', items: { type: 'string' } },
         domOnly: { type: 'boolean' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'check_recharts',
+    description:
+      'Parse a Recharts JSX/TSX snippet string (`code`) or structured Recharts JSON config (`config` or `configJson`) into dashtaste chart facts and check it against one named taste. Defaults to saas-dense. Returns the standard review payload plus `sourceFormat: "recharts"`.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string' },
+        config: {},
+        configJson: { type: 'string' },
+        taste: { type: 'string', enum: tasteEnum },
+        pack: { type: 'string', enum: ['global', 'cn'] },
+        mode: { type: 'string', enum: ['light', 'dark'] },
+        background: { type: 'string' },
+        disable: { type: 'array', items: { type: 'string' } },
+        only: { type: 'array', items: { type: 'string' } },
       },
       additionalProperties: false,
     },
@@ -114,6 +135,13 @@ function optionFrom(args: Record<string, unknown>): unknown {
   throw new Error('option or optionJson is required');
 }
 
+function rechartsInputFrom(args: Record<string, unknown>): RechartsInput {
+  if (typeof args.code === 'string') return args.code;
+  if (args.config !== undefined) return args.config as RechartsInput;
+  if (typeof args.configJson === 'string') return JSON.parse(args.configJson) as RechartsInput;
+  throw new Error('code, config, or configJson is required');
+}
+
 function checkArgsFrom(args: Record<string, unknown>) {
   const tasteArg = args.taste === undefined ? undefined : requireTaste(args.taste);
   const rawPack = args.pack === undefined ? undefined : args.pack;
@@ -125,6 +153,8 @@ function checkArgsFrom(args: Record<string, unknown>) {
   const mode = args.mode as 'light' | 'dark' | undefined;
   if (args.domOnly !== undefined && typeof args.domOnly !== 'boolean')
     throw new Error('domOnly must be a boolean');
+  if (args.background !== undefined && typeof args.background !== 'string')
+    throw new Error('background must be a hex colour');
   const taste = resolveTaste({
     ...(pack ? { pack } : {}),
     ...(tasteArg ? { taste: tasteArg } : {}),
@@ -133,6 +163,7 @@ function checkArgsFrom(args: Record<string, unknown>) {
     ...(pack ? { pack } : {}),
     taste,
     ...(mode ? { mode } : {}),
+    ...(typeof args.background === 'string' ? { background: args.background } : {}),
     disable: ruleList(args.disable, 'disable'),
     only: ruleList(args.only, 'only'),
     ...(args.domOnly === true ? { domOnly: true } : {}),
@@ -150,6 +181,8 @@ export async function callTool(name: string, args: Record<string, unknown> = {})
       return tasteSpecimen(requireTaste(args.taste));
     case 'check_taste':
       return review(optionFrom(args), checkArgsFrom(args));
+    case 'check_recharts':
+      return reviewRecharts(rechartsInputFrom(args), checkArgsFrom(args));
     case 'fix_taste':
       return fixOption(optionFrom(args), checkArgsFrom(args));
     case 'apply_taste': {

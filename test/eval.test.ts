@@ -27,8 +27,8 @@ describe('deterministic corpus eval harness', () => {
     expect(live.autofixTotal).toBe(8);
     expect(live.autofixImproved).toBe(8);
     expect(live.meanAfterScore).toBeGreaterThan(live.meanBeforeScore);
-    expect(live.tastesTotal).toBe(6);
-    expect(live.tastesPassed).toBe(6);
+    expect(live.tastesTotal).toBe(9);
+    expect(live.tastesPassed).toBe(9);
 
     for (const control of live.controls) {
       expect(control.passed, control.taste).toBe(true);

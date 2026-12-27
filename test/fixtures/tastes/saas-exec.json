@@ -1,0 +1,73 @@
+{
+  "animation": false,
+  "backgroundColor": "#F8F7F4",
+  "color": ["#18181B", "#64748B"],
+  "legend": {
+    "show": false
+  },
+  "grid": {
+    "left": 48,
+    "right": 64,
+    "top": 16,
+    "bottom": 24
+  },
+  "xAxis": {
+    "type": "category",
+    "data": ["Q1", "Q2", "Q3", "Q4"],
+    "axisTick": {
+      "show": false
+    }
+  },
+  "yAxis": {
+    "type": "value",
+    "min": 0,
+    "scale": false,
+    "name": "ARR ($M)",
+    "axisLabel": {
+      "formatter": "${value}M"
+    }
+  },
+  "series": [
+    {
+      "type": "line",
+      "name": "Actual",
+      "data": [14.2, 16.8, 19.5, 22.4],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#18181B",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 2,
+        "color": "#18181B"
+      },
+      "itemStyle": {
+        "color": "#18181B"
+      }
+    },
+    {
+      "type": "line",
+      "name": "Plan",
+      "data": [14, 16, 18.5, 21],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#64748B",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 1.5,
+        "color": "#64748B",
+        "type": "dashed"
+      },
+      "itemStyle": {
+        "color": "#64748B"
+      }
+    }
+  ]
+}

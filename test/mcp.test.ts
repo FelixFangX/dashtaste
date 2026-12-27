@@ -7,12 +7,13 @@ import { tasteSpecimen } from '../src/specimens.js';
 import { tasteNames } from '../src/tastes.js';
 
 describe('MCP tools', () => {
-  it('registers list, tokens, example, check, fix, and apply', () => {
+  it('registers list, tokens, example, check, check_recharts, fix, and apply', () => {
     expect(mcpTools.map((tool) => tool.name)).toEqual([
       'list_tastes',
       'taste_tokens',
       'taste_example',
       'check_taste',
+      'check_recharts',
       'fix_taste',
       'apply_taste',
     ]);
@@ -200,6 +201,85 @@ describe('MCP tools', () => {
     expect(report.findings.map((f) => f.ruleId)).toEqual(
       expect.arrayContaining(['DT021', 'DT035']),
     );
+  });
+
+  it('checks Recharts JSX and structured configs via check_recharts', async () => {
+    const sloppyJsx = `
+      <AreaChart data={[{ m: 'Jan', rev: 12000 }, { m: 'Feb', rev: 18000 }]}>
+        <defs>
+          <linearGradient id="g"><stop stopColor="#5470c6" /><stop stopColor="#ffffff" /></linearGradient>
+        </defs>
+        <XAxis dataKey="m" />
+        <YAxis />
+        <Area type="monotone" dataKey="rev" stroke="#5470c6" fill="url(#g)" dot={true} />
+      </AreaChart>
+    `;
+    const bad = (await callTool('check_recharts', {
+      code: sloppyJsx,
+      taste: 'saas-exec',
+    })) as {
+      sourceFormat: string;
+      taste: string;
+      score: number;
+      findings: { ruleId: string }[];
+    };
+    expect(bad.sourceFormat).toBe('recharts');
+    expect(bad.taste).toBe('saas-exec');
+    expect(bad.score).toBeLessThan(90);
+    expect(bad.findings.map((f) => f.ruleId)).toEqual(
+      expect.arrayContaining(['DT001', 'DT003', 'DT004', 'DT009', 'DT017', 'DT036']),
+    );
+
+    const cleanConfig = {
+      chartType: 'LineChart',
+      backgroundColor: '#0D1117',
+      xAxis: { dataKey: 't' },
+      yAxis: { label: 'Latency (ms)', unit: 'ms' },
+      references: [{ type: 'line', label: 'SLO 200ms', value: 200 }],
+      series: [
+        {
+          type: 'line',
+          dataKey: 'p50',
+          stroke: '#38BDF8',
+          strokeWidth: 1.5,
+          dot: false,
+          label: true,
+        },
+        {
+          type: 'line',
+          dataKey: 'p99',
+          stroke: '#F43F5E',
+          strokeWidth: 2,
+          dot: false,
+          label: true,
+        },
+      ],
+    };
+    const good = (await callTool('check_recharts', {
+      configJson: JSON.stringify(cleanConfig),
+      taste: 'ops-sre',
+    })) as { sourceFormat: string; score: number; findings: unknown[] };
+    expect(good.sourceFormat).toBe('recharts');
+    expect(good.score).toBe(100);
+    expect(good.findings).toEqual([]);
+
+    await expect(callTool('check_recharts', { taste: 'saas-dense' })).rejects.toThrow(
+      /code, config, or configJson is required/,
+    );
+  });
+
+  it('serves tokens, examples, and apply bundles for saas-exec, ops-sre, and cn-finance', async () => {
+    for (const taste of ['saas-exec', 'ops-sre', 'cn-finance'] as const) {
+      const tokens = (await callTool('taste_tokens', { taste })) as { id: string; rules: string };
+      expect(tokens.id).toBe(taste);
+      const example = await callTool('taste_example', { taste });
+      const checked = (await callTool('check_taste', { taste, option: example })) as {
+        score: number;
+      };
+      expect(checked.score, taste).toBe(100);
+      const bundle = (await callTool('apply_taste', { taste })) as { taste: string };
+      expect(bundle.taste).toBe(taste);
+    }
   });
 
   it('rejects an unknown tool and a disagreeing pack', async () => {

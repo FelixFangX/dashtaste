@@ -1,0 +1,73 @@
+{
+  "animation": false,
+  "backgroundColor": "#F7F6F2",
+  "color": ["#1E3A5F", "#7D6B4F"],
+  "legend": {
+    "show": false
+  },
+  "grid": {
+    "left": 60,
+    "right": 72,
+    "top": 16,
+    "bottom": 24
+  },
+  "xAxis": {
+    "type": "category",
+    "data": ["1月", "2月", "3月", "4月", "5月", "6月"],
+    "axisTick": {
+      "show": false
+    }
+  },
+  "yAxis": {
+    "type": "value",
+    "min": 0,
+    "scale": false,
+    "name": "资产规模 (¥万)",
+    "axisLabel": {
+      "formatter": "¥{value}万"
+    }
+  },
+  "series": [
+    {
+      "type": "line",
+      "name": "组合净值",
+      "data": [120, 128, 125, 134, 141, 148],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#1E3A5F",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 2,
+        "color": "#1E3A5F"
+      },
+      "itemStyle": {
+        "color": "#1E3A5F"
+      }
+    },
+    {
+      "type": "line",
+      "name": "基准收益",
+      "data": [120, 123, 121, 126, 129, 132],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#7D6B4F",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 1.5,
+        "color": "#7D6B4F",
+        "type": "dashed"
+      },
+      "itemStyle": {
+        "color": "#7D6B4F"
+      }
+    }
+  ]
+}

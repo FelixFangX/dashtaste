@@ -13,14 +13,17 @@ npx dashtaste check dashboard.json --taste saas-dense
 
 ## Tastes
 
-| Taste                | School              | Layout, then the check                                                             |
-| -------------------- | ------------------- | ---------------------------------------------------------------------------------- |
-| `saas-dense`         | B2B metrics         | Tight 7-day bar strip. ≤ 8 charts, ≤ 3 series, animation off. `--pack global`      |
-| `exec-brief`         | Board room          | One hero figure over a single chart. ≤ 3 KPIs, ≤ 1 story annotation, paper ground  |
-| `ops-wall`           | SRE / status        | Status grid on a near-black ground. Light ground is an error. ≤ 8 KPIs, motion off |
-| `cn-ecommerce`       | GMV and funnel      | Descending funnel labeled in 万. ≤ 4 funnels, ≤ 4 series. `--pack cn`              |
-| `global-marketplace` | Cohort and currency | Two calm cohort lines, USD and EUR on the axis. ≤ 2 series, ≤ 4 charts             |
-| `editorial-data`     | Story charts        | One line and a callout. At least one story annotation, ≤ 2 charts, paper ground    |
+| Taste                | School                    | Layout, then the check                                                                       |
+| -------------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| `saas-dense`         | B2B metrics               | Tight 7-day bar strip. ≤ 8 charts, ≤ 3 series, animation off. `--pack global`                |
+| `exec-brief`         | Board room                | One hero figure over a single chart. ≤ 3 KPIs, ≤ 1 story annotation, paper ground            |
+| `ops-wall`           | SRE / status              | Status grid on a near-black ground. Light ground is an error. ≤ 8 KPIs, motion off           |
+| `cn-ecommerce`       | GMV and funnel            | Descending funnel labeled in 万. ≤ 4 funnels, ≤ 4 series. `--pack cn`                        |
+| `global-marketplace` | Cohort and currency       | Two calm cohort lines, USD and EUR on the axis. ≤ 2 series, ≤ 4 charts                       |
+| `editorial-data`     | Story charts              | One line and a callout. At least one story annotation, ≤ 2 charts, paper ground              |
+| `saas-exec`          | Financial executive brief | Restrained monochrome + muted emerald/crimson deltas, `$` currency on every axis. ≤ 3 charts |
+| `ops-sre`            | Latency and SLO           | Dark slate ground, high-legibility p50/p95/p99 latency palette, explicit SLO threshold line  |
+| `cn-finance`         | Securities and wealth     | Red-up/green-down deltas, 万/亿 ticks, `¥` currency on every value axis, paper ground        |
 
 ```sh
 npx dashtaste tastes
@@ -51,10 +54,12 @@ npx dashtaste check dashboard.json --taste saas-dense
 npx dashtaste check dashboard.json --pack cn
 npx dashtaste check dashboard.json --taste cn-ecommerce --format json
 npx dashtaste check dashboard.json --taste saas-dense --fix --write
+npx dashtaste check LatencyChart.tsx --taste ops-sre
+npx dashtaste check recharts-config.json --format recharts --taste saas-exec
 npx dashtaste check https://example.com/dashboard --taste ops-wall --dom-only
 ```
 
-Node 20 or newer. Input is one ECharts option, an array of options, or a page-facts envelope. A URL or HTML file also needs the optional `playwright-core` dependency and a local Chromium (`CHROME_PATH`).
+Node 20 or newer. Input is one ECharts option, an array of options, a page-facts envelope, or a Recharts `.tsx`/`.jsx` snippet or structured Recharts JSON config (auto-detected, or pass `--format recharts` / `--input-format recharts`). A URL or HTML file also needs the optional `playwright-core` dependency and a local Chromium (`CHROME_PATH`).
 
 `--fix` (or `dashtaste fix <file>`) deterministically fixes safe mechanical ECharts violations — default/rainbow palettes (`DT001`/`DT002`), smooth lines (`DT003`), dense symbols (`DT004`), non-zero bar baselines (`DT010`), gradient fills and glow (`DT017`/`DT018`), redundant single-series legends (`DT023`), oversized bar widths (`DT024`), and motion (`DT034`). Semantic and data issues (missing units, raw large numbers, chart structure) remain reported unchanged. Add `--write` to update JSON files in place.
 
@@ -210,10 +215,11 @@ From a checkout: `pnpm install && pnpm build`, then `node dist/cli.js mcp` or `n
 }
 ```
 
-- `list_tastes` returns the six schools, tokens, composition, and the rules sentence.
+- `list_tastes` returns all named schools, tokens, composition, and the rules sentence.
 - `taste_tokens` takes `{ "taste": "editorial-data" }`. Same payload as `tokens --taste`.
 - `taste_example` takes `{ "taste": "ops-wall" }` and returns an option that scores 100.
 - `check_taste` takes `option` or `optionJson`, plus optional `taste`, `pack`, `mode`, and `domOnly`. The default taste is `saas-dense`. A rainbow palette is an error.
+- `check_recharts` takes a Recharts JSX/TSX snippet (`code`) or structured Recharts JSON (`config` / `configJson`), plus optional `taste`, `pack`, `mode`, and `background`. Normalizes Recharts into chart facts and runs the full rule engine.
 - `fix_taste` takes `option` or `optionJson`, plus optional `taste`, `pack`, and `mode`. Fixes safe mechanical ECharts violations and returns `{ fixed, changes, before, after }`.
 - `apply_taste` takes `{ "taste": "cn-ecommerce" }` and returns the `tokens.json` and `example.json` bodies. `out` also writes those files.
 
