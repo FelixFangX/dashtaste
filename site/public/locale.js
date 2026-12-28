@@ -1,11 +1,11 @@
 export const copy = {
   copy0: ['Try check', '试一试'],
   copy1: ['Use with your agent ↗', '让 Agent 用起来 ↗'],
-  copy2: ['Six dashboard schools', '六种看板学派'],
+  copy2: ['Nine dashboard schools', '九种看板学派'],
   copy3: ['Pick a taste.<br>Not a <em>palette.</em>', '选一种品味。<br>不是一块<em>调色板。</em>'],
   copy4: [
-    'Agents ship the same default rainbow ECharts look everywhere.',
-    'Agent 不该把同一套彩虹 ECharts 带到每个看板。',
+    'Agents ship the same default rainbow charts everywhere. Nine tastes for ECharts and Recharts.',
+    'Agent 不该把同一套彩虹图表带到每个看板。九种品味，支持 ECharts 与 Recharts。',
   ],
   copy5: [
     'Try a taste <span aria-hidden="true">↗</span>',
@@ -17,8 +17,8 @@ export const copy = {
   copy9: ['Try it here', '在线试用'],
   copy10: ['A second eye for your charts.', '帮你的图表把把关。'],
   copy11: [
-    'ECharts JSON in. Actionable fixes out.<br>Runs locally in your browser.',
-    '贴入 ECharts JSON，看看哪里能改。<br>检查在浏览器本地完成。',
+    'ECharts JSON or Recharts JSX in. Actionable fixes out.<br>Runs locally in your browser.',
+    '贴入 ECharts JSON 或 Recharts JSX，看看哪里能改。<br>检查在浏览器本地完成。',
   ],
   copy12: ['ECharts options', 'ECharts 配置'],
   copy13: ['Load sample ↺', '载入示例 ↺'],
@@ -29,7 +29,10 @@ export const copy = {
   copy18: ['Check results', '检查结果'],
   copy19: ['Ready', '就绪'],
   copy20: ['Every detail earns its place.', '每个细节，都有用处。'],
-  copy21: ['Run the sample, or paste your own options.', '运行示例，或贴入你的配置。'],
+  copy21: [
+    'Run the sample, or paste your own ECharts JSON / Recharts JSX.',
+    '运行示例，或贴入你的 ECharts JSON / Recharts JSX。',
+  ],
   copy22: [
     'Enable JavaScript to run the browser check. You can also use the CLI below.',
     '启用 JavaScript 即可在线检查，也可以使用下方命令行。',
@@ -44,6 +47,7 @@ export const copy = {
   copy27: ['02 / Check your dashboard', '02 / 检查看板'],
   copy28: ['Built for charts worth reading.', '让图表值得细读。'],
   copy29: ['Web maps: maptaste ↗', '地图品味：maptaste ↗'],
+  copy30: ['03 / Audit Recharts JSX (zero dependencies)', '03 / 检查 Recharts JSX（零依赖）'],
 };
 export const ruleCopy = [
   ['使用了默认配色', '为图表明确设置规则包中的配色。'],

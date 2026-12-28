@@ -18,8 +18,8 @@ for (const el of document.querySelectorAll('[data-i18n]')) {
 document.documentElement.lang = zh ? 'zh-CN' : 'en';
 document.title = tr('dashtaste · Pick a taste', 'dashtaste · 选一种品味');
 document.querySelector('meta[name="description"]').content = tr(
-  'Pick a named dashboard taste. Agents ship the same default rainbow ECharts look everywhere.',
-  '选一种看板品味。Agent 不该把同一套彩虹 ECharts 带到每个看板。',
+  'Pick from 9 named dashboard tastes. Agents ship the same default rainbow charts everywhere.',
+  '选一种看板品味。Agent 不该把同一套彩虹图表带到每个看板。',
 );
 const toggle = document.getElementById('language');
 const nextURL = new URL(location.href);
@@ -31,7 +31,8 @@ for (const [selector, en, cn] of [
   ['nav', 'Main', '主导航'],
   ['.showcase', 'Dashboard before and after', '看板调整前后'],
   ['.tabs', 'Choose dashboard', '选择看板'],
-  ['#options', 'ECharts options JSON', 'ECharts 配置 JSON'],
+  ['.input-tabs', 'Input format', '输入格式'],
+  ['#options', 'ECharts options JSON or Recharts JSX', 'ECharts 配置 JSON 或 Recharts JSX'],
 ])
   document.querySelector(selector).setAttribute('aria-label', tr(en, cn));
 if (zh) {
@@ -41,6 +42,8 @@ if (zh) {
     'npx skills add FelixFangX/dashtaste --skill dashtaste';
   document.querySelectorAll('.commands code')[1].textContent =
     'npx dashtaste check dashboard.json --taste cn-ecommerce';
+  document.querySelectorAll('.commands code')[2].textContent =
+    'npx dashtaste check PortfolioChart.tsx --taste cn-finance';
 }
 const $ = (id) => document.getElementById(id);
 const sample = {
@@ -60,11 +63,39 @@ const sample = {
     },
   ],
 };
+const rechartsSample = zh
+  ? `<LineChart width={640} height={280} data={data}>
+  <XAxis dataKey="month" />
+  <YAxis />
+  <Legend />
+  <Line type="monotone" dataKey="nav" name="组合净值" stroke="#5470c6" dot />
+  <Line type="monotone" dataKey="bench" name="基准收益" stroke="#91cc75" dot />
+</LineChart>`
+  : `<LineChart width={640} height={280} data={data}>
+  <XAxis dataKey="time" />
+  <YAxis />
+  <Legend />
+  <Line type="monotone" dataKey="p50" name="p50" stroke="#5470c6" dot />
+  <Line type="monotone" dataKey="p95" name="p95" stroke="#91cc75" dot />
+  <Line type="monotone" dataKey="p99" name="p99" stroke="#ee6666" dot />
+</LineChart>`;
+let inputFormat = 'echarts';
 const loadSample = () => {
-  $('options').value = JSON.stringify(sample, null, 2);
+  $('options').value =
+    inputFormat === 'recharts' ? rechartsSample : JSON.stringify(sample, null, 2);
 };
 loadSample();
 $('taste').value = zh ? 'cn-ecommerce' : 'saas-dense';
+for (const button of document.querySelectorAll('[data-input-format]')) {
+  button.addEventListener('click', () => {
+    inputFormat = button.dataset.inputFormat;
+    for (const tab of document.querySelectorAll('[data-input-format]'))
+      tab.setAttribute('aria-pressed', String(tab === button));
+    loadSample();
+    $('summary').textContent = tr('Ready', '就绪');
+    $('findings').replaceChildren();
+  });
+}
 $('reset').addEventListener('click', () => {
   loadSample();
   $('summary').textContent = tr('Ready', '就绪');
@@ -91,8 +122,9 @@ for (const button of document.querySelectorAll('[data-example]')) {
 document.querySelector('[data-example]').click();
 document.documentElement.style.visibility = '';
 try {
-  const { check, review, summarize, tasteNames, tastes, tasteSpecimen, defaultKnobs } =
-    await import('/dist/engine.js');
+  const [{ check, review, summarize, tasteNames, tastes, tasteSpecimen, defaultKnobs }, recharts] =
+    await Promise.all([import('/dist/engine.js'), import('/dist/recharts.js')]);
+  const { reviewRecharts, isRechartsInput } = recharts;
   const catalog = document.getElementById('catalog');
   let selected = $('taste').value;
   const knobs = {
@@ -159,7 +191,12 @@ try {
     svg.classList.add('lines');
     const series = (option.series || []).filter((item) => item.type === 'line');
     const cats = Math.max(1, categories(option).length);
-    const values = series.flatMap((item) => (item.data || []).map(numberOf));
+    const markYs = series.flatMap((item) =>
+      ((item.markLine && item.markLine.data) || [])
+        .map((entry) => entry && entry.yAxis)
+        .filter((v) => typeof v === 'number'),
+    );
+    const values = [...series.flatMap((item) => (item.data || []).map(numberOf)), ...markYs];
     const peak = Math.max(1, ...values);
     const floor = Math.min(...values);
     const base = floor > peak * 0.45 ? floor - (peak - floor) * 0.35 : 0;
@@ -177,8 +214,39 @@ try {
       path.setAttribute('fill', 'none');
       path.setAttribute('stroke', colorOf(item));
       path.setAttribute('stroke-width', String((item.lineStyle && item.lineStyle.width) || 2));
+      if (item.lineStyle && item.lineStyle.type === 'dashed')
+        path.setAttribute('stroke-dasharray', '3 2');
       path.setAttribute('vector-effect', 'non-scaling-stroke');
       svg.append(path);
+      if (item.markLine && Array.isArray(item.markLine.data)) {
+        const lineColor =
+          (item.markLine.lineStyle && item.markLine.lineStyle.color) || colorOf(item);
+        for (const entry of item.markLine.data) {
+          if (!entry || typeof entry.yAxis !== 'number') continue;
+          const y = yOf(entry.yAxis);
+          const rule = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          rule.setAttribute('x1', '2');
+          rule.setAttribute('x2', '98');
+          rule.setAttribute('y1', String(y));
+          rule.setAttribute('y2', String(y));
+          rule.setAttribute('stroke', lineColor);
+          rule.setAttribute('stroke-width', '1.25');
+          rule.setAttribute('stroke-dasharray', '3 2');
+          rule.setAttribute('vector-effect', 'non-scaling-stroke');
+          rule.classList.add('mark-line');
+          svg.append(rule);
+          const labelText = (item.markLine.label && item.markLine.label.formatter) || entry.name;
+          if (labelText) {
+            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('x', '2');
+            label.setAttribute('y', String(Math.max(5, y - 1.5)));
+            label.setAttribute('fill', lineColor);
+            label.classList.add('mark-label');
+            label.textContent = String(labelText);
+            svg.append(label);
+          }
+        }
+      }
       if (item.endLabel && item.endLabel.show) {
         const tag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         const last = (item.data || []).length - 1;
@@ -374,8 +442,19 @@ try {
   $('run').addEventListener('click', () => {
     $('findings').replaceChildren();
     try {
-      const input = JSON.parse($('options').value);
-      const report = review(input, { taste: $('taste').value });
+      const raw = $('options').value.trim();
+      const taste = $('taste').value;
+      let report;
+      if (inputFormat === 'recharts' || raw.startsWith('<')) {
+        let parsed = raw;
+        if (raw.startsWith('{') || raw.startsWith('[')) parsed = JSON.parse(raw);
+        report = reviewRecharts(parsed, { taste });
+      } else {
+        const input = JSON.parse(raw);
+        report = isRechartsInput(input)
+          ? reviewRecharts(input, { taste })
+          : review(input, { taste });
+      }
       const totals = report.summary;
       $('summary').textContent = tr(
         `${totals.errors} errors · ${totals.warnings} warnings · ${totals.info} info`,
@@ -429,7 +508,7 @@ try {
       message.className = 'muted';
       message.textContent = tr(
         `Unable to check: ${error.message}`,
-        '无法检查：请确认输入是有效的 ECharts JSON 配置。',
+        '无法检查：请确认输入是有效的 ECharts JSON 或 Recharts JSX。',
       );
       $('findings').append(message);
     }

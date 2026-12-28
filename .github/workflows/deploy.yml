@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "site/**"
-      - ".github/workflows/deploy.yml"
+      - 'site/**'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+
+      - name: Build site assets
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm site:build
 
       - name: Deploy dashtaste.ledring.dev to Cloudflare Workers
         working-directory: site
