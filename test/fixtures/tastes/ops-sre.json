@@ -1,0 +1,112 @@
+{
+  "animation": false,
+  "backgroundColor": "#0D1117",
+  "color": ["#38BDF8", "#F59E0B", "#F43F5E"],
+  "legend": {
+    "show": false
+  },
+  "grid": {
+    "left": 52,
+    "right": 56,
+    "top": 20,
+    "bottom": 24
+  },
+  "xAxis": {
+    "type": "category",
+    "data": ["00:00", "02:00", "04:00", "06:00"],
+    "axisTick": {
+      "show": false
+    }
+  },
+  "yAxis": {
+    "type": "value",
+    "min": 0,
+    "scale": false,
+    "name": "Latency (ms)",
+    "axisLabel": {
+      "formatter": "{value}ms"
+    }
+  },
+  "series": [
+    {
+      "type": "line",
+      "name": "p50",
+      "data": [42, 46, 44, 48],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#38BDF8",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 1.5,
+        "color": "#38BDF8"
+      },
+      "itemStyle": {
+        "color": "#38BDF8"
+      }
+    },
+    {
+      "type": "line",
+      "name": "p95",
+      "data": [112, 128, 121, 134],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#F59E0B",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 1.5,
+        "color": "#F59E0B"
+      },
+      "itemStyle": {
+        "color": "#F59E0B"
+      }
+    },
+    {
+      "type": "line",
+      "name": "p99",
+      "data": [168, 186, 179, 194],
+      "smooth": false,
+      "showSymbol": false,
+      "endLabel": {
+        "show": true,
+        "formatter": "{a}",
+        "color": "#F43F5E",
+        "fontSize": 12
+      },
+      "lineStyle": {
+        "width": 2,
+        "color": "#F43F5E"
+      },
+      "itemStyle": {
+        "color": "#F43F5E"
+      },
+      "markLine": {
+        "symbol": "none",
+        "silent": true,
+        "lineStyle": {
+          "type": "dashed",
+          "color": "#F43F5E",
+          "width": 1.5
+        },
+        "label": {
+          "formatter": "SLO 200ms",
+          "color": "#E6EDF3",
+          "fontSize": 11
+        },
+        "data": [
+          {
+            "yAxis": 200,
+            "name": "SLO 200ms"
+          }
+        ]
+      }
+    }
+  ]
+}

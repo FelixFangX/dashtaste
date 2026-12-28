@@ -7,8 +7,8 @@
   "autofixTotal": 8,
   "meanBeforeScore": 73.38,
   "meanAfterScore": 99.25,
-  "tastesPassed": 6,
-  "tastesTotal": 6,
+  "tastesPassed": 9,
+  "tastesTotal": 9,
   "controls": [
     {
       "taste": "saas-dense",
@@ -47,6 +47,27 @@
     },
     {
       "taste": "editorial-data",
+      "score": 100,
+      "errors": 0,
+      "warnings": 0,
+      "passed": true
+    },
+    {
+      "taste": "saas-exec",
+      "score": 100,
+      "errors": 0,
+      "warnings": 0,
+      "passed": true
+    },
+    {
+      "taste": "ops-sre",
+      "score": 100,
+      "errors": 0,
+      "warnings": 0,
+      "passed": true
+    },
+    {
+      "taste": "cn-finance",
       "score": 100,
       "errors": 0,
       "warnings": 0,

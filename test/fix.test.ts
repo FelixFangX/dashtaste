@@ -161,4 +161,53 @@ describe('fixOption / fixTaste', () => {
     expect(disableAnim.changes.map((c) => c.ruleId)).not.toContain('DT034');
     expect(disableAnim.fixed.animation).toBe(true);
   });
+
+  it('auto-fixes messy charts using vertical taste palettes (saas-exec, ops-sre, cn-finance)', () => {
+    for (const taste of ['saas-exec', 'ops-sre', 'cn-finance'] as const) {
+      const messy: Option = {
+        animation: true,
+        backgroundColor: tastes[taste].tokens.paper,
+        color: ['#5470c6', '#91cc75'],
+        legend: { show: false },
+        xAxis: { type: 'category', data: ['A', 'B', 'C'] },
+        yAxis: {
+          type: 'value',
+          min: 10,
+          scale: true,
+          name:
+            taste === 'cn-finance'
+              ? '规模 (¥万)'
+              : taste === 'saas-exec'
+                ? 'ARR ($M)'
+                : 'Latency (ms)',
+          axisLabel: {
+            formatter:
+              taste === 'cn-finance'
+                ? '¥{value}万'
+                : taste === 'saas-exec'
+                  ? '${value}M'
+                  : '{value}ms',
+          },
+        },
+        series: [
+          {
+            type: 'line',
+            name: 'Primary',
+            smooth: true,
+            data: [10, 20, 30],
+            lineStyle: { width: 2, color: '#5470c6' },
+            ...(taste === 'ops-sre'
+              ? { markLine: { data: [{ yAxis: 25, name: 'SLO 25ms' }] } }
+              : {}),
+          },
+        ],
+      };
+
+      const result = fixTaste(messy, { taste });
+      expect(result.before.score, taste).toBeLessThan(100);
+      expect(result.after.score, taste).toBe(100);
+      expect(result.fixed.color, taste).toEqual([...tastes[taste].tokens.categorical]);
+      expect(fixTaste(result.fixed, { taste }).changes, taste).toEqual([]);
+    }
+  });
 });

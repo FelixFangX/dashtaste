@@ -33,6 +33,9 @@ it('selector skill names every taste', () => {
     'cn-ecommerce',
     'global-marketplace',
     'editorial-data',
+    'saas-exec',
+    'ops-sre',
+    'cn-finance',
   ])
     expect(skill).toContain(id);
 });

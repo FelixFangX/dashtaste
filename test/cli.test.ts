@@ -110,11 +110,14 @@ it('scopes rules --taste to the pack check will run', () => {
     'ops-wall',
     'global-marketplace',
     'editorial-data',
+    'saas-exec',
+    'ops-sre',
   ])
     expect(cli('rules', '--taste', taste, '--format', 'json').stdout, taste).toBe(
       globalRules.stdout,
     );
-  expect(cli('rules', '--taste', 'cn-ecommerce', '--format', 'json').stdout).toBe(cnRules.stdout);
+  for (const taste of ['cn-ecommerce', 'cn-finance'])
+    expect(cli('rules', '--taste', taste, '--format', 'json').stdout, taste).toBe(cnRules.stdout);
   expect(cli('rules', '--taste', 'saas-dense').stdout).not.toContain('DT022');
   expect(cli('rules').stdout).toContain('DT022');
 
@@ -193,6 +196,9 @@ it('lists tastes and prints a passing example', () => {
     'cn-ecommerce',
     'global-marketplace',
     'editorial-data',
+    'saas-exec',
+    'ops-sre',
+    'cn-finance',
   ])
     expect(listed.stdout).toContain(name);
   const tokens = cli('tokens', '--taste', 'editorial-data', '--format', 'json');
@@ -389,6 +395,81 @@ it('check --dom-only checks non-ECharts page facts and reports dom-only metadata
     const textRun = cli('check', file, '--taste', 'ops-wall', '--dom-only');
     expect(textRun.status).toBe(1);
     expect(textRun.stdout).toContain('DOM-only check (0 ECharts instances)');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('checks Recharts .tsx snippets via auto-detect and --format recharts / --input-format recharts', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dashtaste-recharts-'));
+  try {
+    const cleanTsx = join(dir, 'Latency.tsx');
+    writeFileSync(
+      cleanTsx,
+      `
+        export function Latency() {
+          return (
+            <div style={{ backgroundColor: '#0D1117' }}>
+              <LineChart data={[{ t: '00:00', p50: 42, p99: 168 }, { t: '02:00', p50: 46, p99: 186 }]}>
+                <XAxis dataKey="t" />
+                <YAxis unit="ms" label="Latency (ms)" />
+                <ReferenceLine y={200} label="SLO 200ms" />
+                <Line type="linear" dataKey="p50" stroke="#38BDF8" strokeWidth={1.5} dot={false} label />
+                <Line type="linear" dataKey="p99" stroke="#F43F5E" strokeWidth={2} dot={false} label />
+              </LineChart>
+            </div>
+          );
+        }
+      `,
+    );
+
+    const autoJson = cli('check', cleanTsx, '--taste', 'ops-sre', '--format', 'json');
+    expect(autoJson.status, autoJson.stderr).toBe(0);
+    const parsedClean = JSON.parse(autoJson.stdout);
+    expect(parsedClean.inputs[0].sourceFormat).toBe('recharts');
+    expect(parsedClean.summary.score).toBe(100);
+
+    const badJson = join(dir, 'pie-recharts.json');
+    writeFileSync(
+      badJson,
+      JSON.stringify({
+        chartType: 'PieChart',
+        series: [
+          {
+            type: 'pie',
+            cells: [
+              { fill: '#e41a1c', value: 10 },
+              { fill: '#377eb8', value: 10 },
+              { fill: '#4daf4a', value: 10 },
+              { fill: '#984ea3', value: 10 },
+              { fill: '#ff7f00', value: 10 },
+              { fill: '#a65628', value: 10 },
+              { fill: '#f781bf', value: 10 },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const formatFlag = cli('check', badJson, '--format', 'recharts', '--taste', 'saas-exec');
+    expect(formatFlag.status).toBe(1);
+    expect(formatFlag.stdout).toContain('DT030');
+    expect(formatFlag.stdout).toContain('DT005');
+
+    const inputFormatJson = cli(
+      'check',
+      badJson,
+      '--input-format',
+      'recharts',
+      '--format',
+      'json',
+      '--taste',
+      'saas-exec',
+    );
+    expect(inputFormatJson.status).toBe(1);
+    const parsedBad = JSON.parse(inputFormatJson.stdout);
+    expect(parsedBad.inputs[0].sourceFormat).toBe('recharts');
+    expect(parsedBad.summary.errors).toBeGreaterThanOrEqual(1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

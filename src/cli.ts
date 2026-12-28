@@ -11,20 +11,28 @@ import {
   type PackName,
 } from './packs/index.js';
 import { extractPage } from './extract.js';
+import { extractFromRecharts, isRechartsInput, type RechartsInput } from './recharts.js';
 import { tasteSpecimen } from './specimens.js';
 import { tasteDocument, writeApply } from './taste-install.js';
-import { isTaste, resolveTaste, tasteCatalog, tastes, type TasteName } from './tastes.js';
+import {
+  isTaste,
+  resolveTaste,
+  tasteCatalog,
+  tasteNames,
+  tastes,
+  type TasteName,
+} from './tastes.js';
 import type { Finding, PageFacts } from './types.js';
 import { createRequire } from 'node:module';
 const version = createRequire(import.meta.url)('../package.json').version as string;
+const tasteList = tasteNames.join('|');
 const help: Record<string, string> = {
   main: 'Usage: dashtaste <tastes|check|fix|rules|tokens|example|apply|mcp> --help',
-  mcp: 'Usage: dashtaste mcp\nStart the stdio MCP server. Tools: list_tastes, taste_tokens, taste_example, check_taste, fix_taste, apply_taste.',
+  mcp: 'Usage: dashtaste mcp\nStart the stdio MCP server. Tools: list_tastes, taste_tokens, taste_example, check_taste, check_recharts, fix_taste, apply_taste.',
   tastes:
-    'Usage: dashtaste tastes [--format text|json]\nList the six named tastes, their schools, and the rules the checker enforces.',
-  check:
-    'Usage: dashtaste check <file|url...> [--taste saas-dense|exec-brief|ops-wall|cn-ecommerce|global-marketplace|editorial-data] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex] [--fix] [--write] [--dom-only]\nCheck options, option arrays, or page facts. --pack global aliases saas-dense. --pack cn aliases cn-ecommerce. With neither flag, the taste is saas-dense. --fix applies safe mechanical ECharts fixes (combine with --write to update JSON files in place). --dom-only runs rendered DOM rules without ECharts (also auto-enabled for HTML/URL pages with 0 ECharts instances). Exit: 0 pass, 1 findings exceed limit, 2 invalid input. JSON adds ruleset, mode, ran, and chartsReviewed. A finding adds name and basis (constraint, heuristic, or taste). Basis does not change the exit code. An unknown rule id is named in the error. An empty chart list still scores from the findings and says that no charts were reviewed. Set NO_COLOR to disable ANSI colour; CHROME_PATH selects the browser.',
-  fix: 'Usage: dashtaste fix <file...> [--taste saas-dense|exec-brief|ops-wall|cn-ecommerce|global-marketplace|editorial-data] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json] [--write] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex]\nDeterministically auto-fix safe mechanical ECharts violations and re-check the result. Use --write to save changes back to JSON files.',
+    'Usage: dashtaste tastes [--format text|json]\nList all named tastes, their schools, and the rules the checker enforces.',
+  check: `Usage: dashtaste check <file|url...> [--taste ${tasteList}] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json|recharts] [--input-format auto|echarts|recharts] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex] [--fix] [--write] [--dom-only]\nCheck ECharts options, option arrays, page facts, or Recharts JSX/TSX/JSON files. --pack global aliases saas-dense. --pack cn aliases cn-ecommerce. With neither flag, the taste is saas-dense. Recharts .tsx/.jsx snippets and Recharts JSON configs are auto-detected (or pass --format recharts / --input-format recharts). --fix applies safe mechanical ECharts fixes (combine with --write to update JSON files in place). --dom-only runs rendered DOM rules without ECharts (also auto-enabled for HTML/URL pages with 0 ECharts instances). Exit: 0 pass, 1 findings exceed limit, 2 invalid input. JSON adds ruleset, mode, ran, and chartsReviewed. A finding adds name and basis (constraint, heuristic, or taste). Basis does not change the exit code. An unknown rule id is named in the error. An empty chart list still scores from the findings and says that no charts were reviewed. Set NO_COLOR to disable ANSI colour; CHROME_PATH selects the browser.`,
+  fix: `Usage: dashtaste fix <file...> [--taste ${tasteList}] [--pack global|cn] [--pack-file path.json] [--mode light|dark] [--format text|json] [--write] [--max-warnings N] [--disable DT001,...] [--only DT001,...] [--background #hex]\nDeterministically auto-fix safe mechanical ECharts violations and re-check the result. Use --write to save changes back to JSON files.`,
   rules:
     'Usage: dashtaste rules [--taste <name>] [--pack global|cn] [--pack-file path.json] [--format text|json]\nList rule metadata in rule order. --taste, --pack, and --pack-file list only the rules check runs for that pack.',
   tokens:
@@ -45,6 +53,7 @@ function parseArgs(command: string | undefined, args: string[]) {
       'taste',
       'mode',
       'format',
+      'input-format',
       'max-warnings',
       'disable',
       'only',
@@ -174,10 +183,15 @@ async function main() {
   const taste = tasteFromFlags(flags, requestedPack);
   const pack = (requestedPack ?? tastes[taste].basePack) as PackName;
   const mode = (flags.mode ?? tastes[taste].defaultMode) as Mode;
-  const format = flags.format ?? (command === 'tokens' ? 'json' : 'text');
+  const rawFormat = flags.format ?? (command === 'tokens' ? 'json' : 'text');
+  const formatIsRecharts = command === 'check' && rawFormat === 'recharts';
+  const format = formatIsRecharts ? 'text' : rawFormat;
+  const inputFormat = flags['input-format'] ?? (formatIsRecharts ? 'recharts' : 'auto');
   if (!['light', 'dark'].includes(mode)) throw new Error('mode must be light or dark');
   if (!(command === 'tokens' ? ['json', 'css'] : ['json', 'text']).includes(format))
     throw new Error('invalid output format');
+  if (!['auto', 'echarts', 'recharts'].includes(inputFormat))
+    throw new Error('input-format must be auto, echarts, or recharts');
   if (command === 'tastes') {
     if (inputs.length) throw new Error('unexpected input');
     printTastes(format);
@@ -352,6 +366,7 @@ async function main() {
 
   const results: {
     input: string;
+    sourceFormat?: 'recharts';
     mode?: 'dom-only';
     echartsCount?: number;
     findings: Finding[];
@@ -363,13 +378,52 @@ async function main() {
   let ran: string[] = [];
   for (const input of inputs) {
     const isPageInput = /^https?:\/\//i.test(input) || /\.html?$/i.test(input);
+    const isJsxExtension = /\.(?:tsx|jsx)$/i.test(input);
     let data: unknown;
-    if (isPageInput) data = await extractPage(input, { domOnly: explicitDomOnly });
-    else {
+    let sourceFormat: 'recharts' | undefined;
+    if (isPageInput) {
+      data = await extractPage(input, { domOnly: explicitDomOnly });
+    } else if (inputFormat === 'recharts' || (inputFormat === 'auto' && isJsxExtension)) {
+      let raw: string;
       try {
-        data = JSON.parse(await readFile(input, 'utf8'));
+        raw = await readFile(input, 'utf8');
+      } catch (error) {
+        throw new Error(`cannot read Recharts input ${input}: ${(error as Error).message}`);
+      }
+      if (isJsxExtension || isRechartsInput(raw)) {
+        data = extractFromRecharts(raw);
+      } else {
+        try {
+          const parsed = JSON.parse(raw) as RechartsInput;
+          data = extractFromRecharts(parsed);
+        } catch (error) {
+          throw new Error(`cannot parse Recharts input ${input}: ${(error as Error).message}`);
+        }
+      }
+      sourceFormat = 'recharts';
+    } else {
+      let raw: string;
+      try {
+        raw = await readFile(input, 'utf8');
       } catch (error) {
         throw new Error(`cannot read JSON input ${input}: ${(error as Error).message}`);
+      }
+      if (inputFormat === 'auto' && isRechartsInput(raw)) {
+        data = extractFromRecharts(raw);
+        sourceFormat = 'recharts';
+      } else {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (error) {
+          throw new Error(`cannot read JSON input ${input}: ${(error as Error).message}`);
+        }
+        if (inputFormat === 'auto' && isRechartsInput(parsed)) {
+          data = extractFromRecharts(parsed as RechartsInput);
+          sourceFormat = 'recharts';
+        } else {
+          data = parsed;
+        }
       }
     }
     const useDomOnly =
@@ -391,6 +445,7 @@ async function main() {
     ran = report.ran;
     results.push({
       input,
+      ...(sourceFormat ? { sourceFormat } : {}),
       ...(report.checkMode === 'dom-only' ? { mode: 'dom-only' as const, echartsCount: 0 } : {}),
       findings: report.findings,
       score: report.score,
