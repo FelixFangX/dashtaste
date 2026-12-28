@@ -1,9 +1,14 @@
-# Agents ship the same default rainbow ECharts look everywhere.
+# Agents ship the same default rainbow charts everywhere.
 
 Pick a named taste, check a dashboard against that school, and install its tokens. Not one shared palette.
 
+- **9 named tastes** — horizontal schools (`saas-dense`, `exec-brief`, `ops-wall`, `global-marketplace`, `editorial-data`) plus vertical domain packs (`saas-exec`, `ops-sre`, `cn-finance`, `cn-ecommerce`).
+- **Deterministic `--fix` / `fix_taste`** — repairs safe mechanical ECharts violations (default/rainbow palettes, smooth lines, dense symbols, bar baselines, gradients, glow, motion) while keeping semantic issues reported.
+- **Zero-dependency Recharts JSX/TSX & JSON auditing** — `dashtaste check LatencyChart.tsx --taste ops-sre` and MCP `check_recharts` normalize Recharts into the same 38-rule engine.
+
 ```sh
-npx dashtaste check dashboard.json --taste saas-dense
+npx dashtaste check dashboard.json --taste saas-dense --fix --write
+npx dashtaste check LatencyChart.tsx --taste ops-sre
 ```
 
 [![npm](https://img.shields.io/npm/v/dashtaste)](https://www.npmjs.com/package/dashtaste)
@@ -28,15 +33,15 @@ npx dashtaste check dashboard.json --taste saas-dense
 ```sh
 npx dashtaste tastes
 npx dashtaste tokens --taste editorial-data
-npx dashtaste example --taste ops-wall
-npx dashtaste apply --taste cn-ecommerce
+npx dashtaste example --taste ops-sre
+npx dashtaste apply --taste cn-finance
 ```
 
-`tastes` lists the catalog. `tokens --taste` prints that school's colours and the rules sentence the checker uses. `example --taste` prints an option that scores 100 under that taste. `apply --taste` writes `tokens.json` and `example.json`. Each taste is a layout plus a cap: a 7-day strip, a hero figure, a status grid, a 万 funnel, two cohort lines, or a line with a callout. Strip the colour and the six still do not match.
+`tastes` lists the catalog. `tokens --taste` prints that school's colours and the rules sentence the checker uses. `example --taste` prints an option that scores 100 under that taste. `apply --taste` writes `tokens.json` and `example.json`. Each taste is a layout plus a cap: a 7-day strip, a hero figure, a status grid, a 万 funnel, two cohort lines, a story callout, an ARR vs. Plan brief, a p50/p95/p99 SLO chart, or a ¥ portfolio curve. Strip the colour and the nine still do not match.
 
-The [demo](https://dashtaste.ledring.dev) opens on the six tastes. Before is the rainbow. After is that taste's layout. Series, annotations, and charts are knobs. Past the cap, the score drops.
+The [demo](https://dashtaste.ledring.dev) opens on all nine tastes, with live ECharts JSON and Recharts JSX checking in the browser. Before is the rainbow. After is that taste's layout. Series, annotations, and charts are knobs. Past the cap, the score drops.
 
-![Six tastes. Series, annotations, and charts sit on one row with the score.](gallery/tastes.png)
+![Named tastes. Series, annotations, and charts sit on one row with the score.](gallery/tastes.png)
 
 ## Pack aliases
 
@@ -62,6 +67,25 @@ npx dashtaste check https://example.com/dashboard --taste ops-wall --dom-only
 Node 20 or newer. Input is one ECharts option, an array of options, a page-facts envelope, or a Recharts `.tsx`/`.jsx` snippet or structured Recharts JSON config (auto-detected, or pass `--format recharts` / `--input-format recharts`). A URL or HTML file also needs the optional `playwright-core` dependency and a local Chromium (`CHROME_PATH`).
 
 `--fix` (or `dashtaste fix <file>`) deterministically fixes safe mechanical ECharts violations — default/rainbow palettes (`DT001`/`DT002`), smooth lines (`DT003`), dense symbols (`DT004`), non-zero bar baselines (`DT010`), gradient fills and glow (`DT017`/`DT018`), redundant single-series legends (`DT023`), oversized bar widths (`DT024`), and motion (`DT034`). Semantic and data issues (missing units, raw large numbers, chart structure) remain reported unchanged. Add `--write` to update JSON files in place.
+
+Recharts JSX before/after (`dashtaste check LatencyChart.tsx --taste ops-sre` or MCP `check_recharts`):
+
+```tsx
+// Before — rainbow defaults, monotone smoothing, dots on every point, missing unit, no SLO line
+<LineChart data={data}>
+  <XAxis dataKey="time" /><YAxis /><Legend />
+  <Line type="monotone" dataKey="p50" stroke="#5470c6" dot />
+  <Line type="monotone" dataKey="p99" stroke="#ee6666" dot />
+</LineChart>
+
+// After — ops-sre tokens, straight segments, unit on YAxis, explicit SLO ReferenceLine, motion off
+<LineChart data={data}>
+  <XAxis dataKey="time" /><YAxis unit="ms" domain={[0, 'auto']} />
+  <ReferenceLine y={200} label="SLO 200ms" stroke="#F43F5E" strokeDasharray="3 3" />
+  <Line type="linear" dataKey="p50" stroke="#38BDF8" dot={false} isAnimationActive={false} />
+  <Line type="linear" dataKey="p99" stroke="#F43F5E" dot={false} isAnimationActive={false} />
+</LineChart>
+```
 
 `--dom-only` checks rendered DOM rules (`DT013`–`DT015`, `DT017`–`DT022`, `DT027`–`DT029`, `DT035`) on non-ECharts dashboards (React, Recharts, Tremor, Chart.js, Tailwind) and reports `mode: "dom-only"` and `echartsCount: 0` without claiming ECharts charts were reviewed. HTML files and URLs with zero ECharts instances fall back to DOM-only mode automatically.
 
@@ -106,7 +130,7 @@ const findings = check({ series: [] }, { taste: 'saas-dense' });
 npx skills add FelixFangX/dashtaste --skill dashtaste
 ```
 
-`dashtaste` is the selector: it lists the six tastes and tells the agent to check with `--taste`. `dashtaste-global` follows `saas-dense` (`--pack global`). `dashtaste-cn` follows `cn-ecommerce` (`--pack cn`).
+`dashtaste` is the selector: it lists the nine tastes and tells the agent to check with `--taste`. `dashtaste-global` follows `saas-dense` (`--pack global`). `dashtaste-cn` follows `cn-ecommerce` (`--pack cn`).
 
 ```sh
 npx skills add FelixFangX/dashtaste --skill dashtaste-global
@@ -119,7 +143,7 @@ Or copy `skills/dashtaste` into the agent's skills directory and tell it to foll
 
 `global` is the `saas-dense` alias: green-up, K / M / B, at most 6 KPIs, and at most 5 pie or rose slices. `cn` is the `cn-ecommerce` alias: red-up, 万 / 亿, at most 8 KPIs, at most 5 pie slices, and at most 8 rose slices. `cn` defines a 1920×1080 screen. `DT022` runs on the cn pack only.
 
-Pass `--mode dark` for a dark page. `ops-wall` defaults to dark. Both packs have light and dark tokens. The six tastes add composition on top of those packs.
+Pass `--mode dark` for a dark page. `ops-wall` and `ops-sre` default to dark. Both packs have light and dark tokens. The nine tastes add composition on top of those packs.
 
 ## Rules
 
@@ -170,7 +194,7 @@ Pass `--mode dark` for a dark page. `ops-wall` defaults to dark. Both packs have
 
 [dashtaste.ledring.dev](https://dashtaste.ledring.dev)
 
-The first screen is the catalog: six tastes, each with a rainbow before and that taste's after. Series, annotations, and charts are knobs. Past the cap, the specimen score drops. The four dashboards below are worked pages for the `saas-dense` and `cn-ecommerce` aliases.
+The first screen is the catalog: nine tastes, each with a rainbow before and that taste's after. Series, annotations, and charts are knobs. Past the cap, the specimen score drops. The four dashboards below are worked pages for the `saas-dense` and `cn-ecommerce` aliases.
 
 Gallery data is fictional, seeded in [gallery/data.mjs](gallery/data.mjs). Each pair shares that data. Before pages use unguided defaults. After pages follow the pack. Counts are from [gallery/results.json](gallery/results.json). A score of 100 means the page matched the rules.
 
@@ -223,7 +247,7 @@ From a checkout: `pnpm install && pnpm build`, then `node dist/cli.js mcp` or `n
 - `fix_taste` takes `option` or `optionJson`, plus optional `taste`, `pack`, and `mode`. Fixes safe mechanical ECharts violations and returns `{ fixed, changes, before, after }`.
 - `apply_taste` takes `{ "taste": "cn-ecommerce" }` and returns the `tokens.json` and `example.json` bodies. `out` also writes those files.
 
-0.0.8. Rules can change in any 0.x release.
+0.1.0. Rules can change in any 0.x release.
 
 Taste family: dashboards with `dashtaste` · web maps with [maptaste](https://github.com/FelixFangX/maptaste) ([maptaste.ledring.dev](https://maptaste.ledring.dev)).
 

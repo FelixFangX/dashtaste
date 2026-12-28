@@ -1,11 +1,12 @@
 {
   "name": "dashtaste",
-  "version": "0.0.9",
+  "version": "0.1.0",
   "mcpName": "io.github.FelixFangX/dashtaste",
-  "description": "Pick a named dashboard taste. Stop agents shipping rainbow ECharts.",
+  "description": "Pick a named dashboard taste. Stop agents shipping rainbow ECharts and Recharts.",
   "keywords": [
     "dashboard",
     "echarts",
+    "recharts",
     "chart",
     "lint",
     "linter",
