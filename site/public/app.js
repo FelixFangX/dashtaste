@@ -1,4 +1,4 @@
-import { basisCopy, copy, emptyChartsNote, zhFix, zhMessage } from './locale.js';
+import { basisCopy, copy, emptyChartsNote, tasteCopy, zhFix, zhMessage } from './locale.js';
 const requested = new URLSearchParams(location.search).get('lang');
 let saved;
 try {
@@ -16,10 +16,10 @@ for (const el of document.querySelectorAll('[data-i18n]')) {
   else el.innerHTML = value;
 }
 document.documentElement.lang = zh ? 'zh-CN' : 'en';
-document.title = tr('dashtaste · Pick a taste', 'dashtaste · 选一种品味');
+document.title = tr('dashtaste · Pick a taste', 'dashtaste · 看板视觉规范');
 document.querySelector('meta[name="description"]').content = tr(
   'Pick from 9 named dashboard tastes. Agents ship the same default rainbow charts everywhere.',
-  '选一种看板品味。Agent 不该把同一套彩虹图表带到每个看板。',
+  '9 套看板视觉规范，支持 ECharts 与 Recharts。别让 Agent 把同一套彩虹配色套在所有看板上。',
 );
 const toggle = document.getElementById('language');
 const nextURL = new URL(location.href);
@@ -29,6 +29,8 @@ toggle.textContent = zh ? 'EN' : '中文';
 toggle.lang = zh ? 'en' : 'zh';
 for (const [selector, en, cn] of [
   ['nav', 'Main', '主导航'],
+  ['#catalog', 'Tastes', '视觉规范'],
+  ['.knobs', 'Specimen', '参数调节'],
   ['.showcase', 'Dashboard before and after', '看板调整前后'],
   ['.tabs', 'Choose dashboard', '选择看板'],
   ['.input-tabs', 'Input format', '输入格式'],
@@ -116,7 +118,7 @@ for (const button of document.querySelectorAll('[data-example]')) {
       $(`${variant}-link`).href = `/gallery/${name}-${variant}.png`;
     }
     $('live-link').href = `/gallery/pages/${name}/after.html`;
-    $('pack-label').textContent = tr('global pack', '中文包');
+    $('pack-label').textContent = tr('global pack', '中文规范');
   });
 }
 document.querySelector('[data-example]').click();
@@ -381,12 +383,13 @@ try {
       const name = document.createElement('span');
       name.className = 'taste-id';
       name.textContent = taste.id;
+      const localizedTaste = zh && tasteCopy[id];
       const school = document.createElement('span');
       school.className = 'taste-school';
-      school.textContent = taste.school;
+      school.textContent = localizedTaste ? localizedTaste[0] : taste.school;
       const chips = document.createElement('span');
       chips.className = 'taste-chips';
-      chips.textContent = taste.chips;
+      chips.textContent = localizedTaste ? localizedTaste[1] : taste.chips;
       card.append(pair, name, school, chips);
       card.addEventListener('click', () => select(id));
       catalog.append(card);
@@ -470,7 +473,7 @@ try {
         p.className = 'muted';
         p.textContent = tr(
           'No findings for these options. Rendered layout and data accuracy still need a look.',
-          '未发现问题。布局效果和数据准确性仍需人工确认。',
+          '未检出规则问题。排版节奏与数据口径仍需人工复核。',
         );
         $('findings').append(p);
       }
@@ -503,17 +506,20 @@ try {
         $('findings').append(item);
       }
     } catch (error) {
-      $('summary').textContent = tr('Check input', '请检查输入');
+      $('summary').textContent = tr('Check input', '请检查输入格式');
       const message = document.createElement('p');
       message.className = 'muted';
       message.textContent = tr(
         `Unable to check: ${error.message}`,
-        '无法检查：请确认输入是有效的 ECharts JSON 或 Recharts JSX。',
+        '无法解析输入：请确认内容为有效的 ECharts JSON 或 Recharts JSX。',
       );
       $('findings').append(message);
     }
   });
 } catch {
   $('run').textContent = tr('Engine unavailable', '检查引擎暂不可用');
-  $('summary').textContent = tr('Use the CLI below to run a check.', '请使用下方命令行检查。');
+  $('summary').textContent = tr(
+    'Use the CLI below to run a check.',
+    '请改用下方命令行工具执行检查。',
+  );
 }
