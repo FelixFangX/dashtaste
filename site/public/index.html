@@ -47,15 +47,15 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
     <header>
       <a class="wordmark" href="/">DashTaste</a>
       <nav aria-label="Main">
-        <a href="https://ledring.dev/tools/">Tools</a
-        ><a href="https://ledring.dev/projects/">Projects</a
-        ><a href="https://ledring.dev/notes/">Notes</a
+        <a href="https://ledring.dev/tools/" data-i18n="navTools">Tools</a
+        ><a href="https://ledring.dev/projects/" data-i18n="navProjects">Projects</a
+        ><a href="https://ledring.dev/notes/" data-i18n="navNotes">Notes</a
         ><a href="https://github.com/FelixFangX/dashtaste">GitHub ↗</a
-        ><a href="https://ledring.dev/">Home ↗</a
+        ><a href="https://ledring.dev/" data-i18n="navHome">Home ↗</a
         ><a id="language" href="?lang=zh" lang="zh">中文</a>
       </nav>
     </header>
@@ -74,22 +74,25 @@
       </section>
       <section id="study" class="study" aria-labelledby="study-title">
         <div class="study-head">
-          <h2 id="study-title">Live study · <span id="study-taste">saas-dense</span></h2>
+          <h2 id="study-title">
+            <span data-i18n="studyLabel">Live study</span> ·
+            <span id="study-taste">saas-dense</span>
+          </h2>
         </div>
         <div class="study-controls">
           <div class="knobs" role="group" aria-label="Specimen">
             <label class="knob"
-              ><span>Series</span>
+              ><span data-i18n="knobSeries">Series</span>
               <input id="knob-series" type="range" min="1" max="6" step="1" value="1" />
               <output id="out-series" for="knob-series">1</output></label
             >
             <label class="knob"
-              ><span>Annotations</span>
+              ><span data-i18n="knobNotes">Annotations</span>
               <input id="knob-notes" type="range" min="0" max="8" step="1" value="0" />
               <output id="out-notes" for="knob-notes">0</output></label
             >
             <label class="knob"
-              ><span>Charts</span>
+              ><span data-i18n="knobCharts">Charts</span>
               <input id="knob-charts" type="range" min="1" max="12" step="1" value="1" />
               <output id="out-charts" for="knob-charts">1</output></label
             >
@@ -99,12 +102,16 @@
         <div class="study-grid">
           <div class="pair-live">
             <figure>
-              <figcaption><span class="dot before"></span> Before · rainbow</figcaption>
+              <figcaption>
+                <span class="dot before"></span>
+                <span data-i18n="studyBefore">Before · rainbow</span>
+              </figcaption>
               <div id="before-preview" class="preview"></div>
             </figure>
             <figure>
               <figcaption>
-                <span class="dot after"></span> After · <span id="after-name">saas-dense</span>
+                <span class="dot after"></span> <span data-i18n="studyAfter">After</span> ·
+                <span id="after-name">saas-dense</span>
               </figcaption>
               <div id="after-preview" class="preview"></div>
             </figure>
